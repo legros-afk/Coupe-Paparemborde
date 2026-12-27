@@ -19,6 +19,7 @@ function Countries({ codes }) {
 
 export default function DrawCeremony({ users, onCancel, onConfirm }) {
   const dialog = useRef(null)
+  const list = useRef(null)
   const pending = useRef(false)
   const [codes, setCodes] = useState(() => PAYS.map(p => p.code))
   const [draw, setDraw] = useState(null)
@@ -74,12 +75,22 @@ export default function DrawCeremony({ users, onCancel, onConfirm }) {
     <dialog ref={dialog} aria-labelledby="draw-title"
       onCancel={event => { event.preventDefault(); if (!pending.current) onCancel() }}
       className="panel w-[94%] max-w-lg text-warm-black backdrop:bg-warm-black/70">
-      <div className="flex flex-col max-h-[88dvh]">
+      <div className="flex flex-col max-h-[88dvh] overflow-y-auto">
         <header className="pitch !pt-5 pb-5 shrink-0">
-          <p className="eyebrow">{!draw ? 'Sélection' : reviewing ? 'Récapitulatif' : `Révélation · ${count}/${draw.assignments.length}`}</p>
+          <p className="eyebrow">{!draw ? 'Sélection' : reviewing ? 'Récapitulatif' : `Membre ${count} sur ${draw.assignments.length}`}</p>
           <h2 id="draw-title" className="text-2xl font-black">Tirage au sort</h2>
         </header>
-        <div key={count} className="overflow-y-auto p-4" tabIndex={0} aria-label="Pays du tirage" role="region">
+        {reviewing && (
+          <button type="button" className="shrink-0 py-2 text-sm font-bold text-orange-dark bg-creme"
+            onClick={() => {
+              list.current.focus({ preventScroll: true })
+              list.current.scrollTop = list.current.scrollHeight
+            }}>
+            ↓ Voir la fin des attributions
+          </button>
+        )}
+        <div ref={list} key={count} className="min-h-0 overflow-y-auto overscroll-contain p-4 pb-8 [scrollbar-gutter:stable]"
+          tabIndex={0} aria-label={reviewing ? 'Attributions par membre' : 'Pays du tirage'} role="region">
           {!draw ? (
             <>
               <p className="mb-3 text-sm">Décochez les pays à exclure. Le tirage restera privé jusqu’à votre confirmation.</p>
@@ -116,7 +127,7 @@ export default function DrawCeremony({ users, onCancel, onConfirm }) {
             </>
           )}
         </div>
-        <footer className="shrink-0 p-4 border-t border-creme-mid text-center text-sm">
+        <footer className="shrink-0 max-h-[42dvh] overflow-y-auto p-4 border-t border-creme-mid text-center text-sm">
           <p role="status" className="mb-2">
             {!draw ? `${codes.length} pays pour ${users.length} membres : ${each} chacun, ${extra} sans propriétaire.`
               : reviewing ? 'La confirmation remplacera toutes les attributions actuelles, y compris celles des pays exclus.'
@@ -134,7 +145,7 @@ export default function DrawCeremony({ users, onCancel, onConfirm }) {
               {saving ? 'Enregistrement…' : 'Confirmer et remplacer les attributions'}
             </button>
           ) : (
-            <button key="skip" className="action w-full" onClick={() => setCount(draw.assignments.length + 1)}>Tout révéler</button>
+            <button key="skip" className="action w-full" onClick={() => setCount(draw.assignments.length + 1)}>Révéler tous les membres</button>
           )}
           <button className="w-full min-h-11 font-semibold mt-1" disabled={saving} onClick={onCancel}>Annuler</button>
         </footer>
