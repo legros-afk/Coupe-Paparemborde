@@ -2,9 +2,33 @@
 // Home-shirt art direction, not official colour specifications. See CREATIVE_BRIEF.md.
 globalThis.RugbyTeams = (() => {
   const ink = '#1a1208', cream = '#faf5ec', white = '#ffffff'
+  // FootyLogos.com catalogue metadata only. Never use this to load an image.
+  const referenceSlugs = {
+    ARG: 'argentina',
+    AUS: 'australia',
+    CAN: 'canada',
+    CHI: 'chile',
+    ENG: 'england',
+    FIJ: 'fiji',
+    FRA: 'france',
+    GEO: 'georgia',
+    HKG: 'hong-kong-china',
+    IRE: 'ireland',
+    ITA: 'italy',
+    JAP: 'japan',
+    NZL: 'new-zealand',
+    ROM: 'romania',
+    SCO: 'scotland',
+    RSA: 'south-africa',
+    ESP: 'spain',
+    TON: 'tonga',
+    USA: 'united-states',
+    URU: 'uruguay',
+    WAL: 'wales',
+  }
   function team(code, name, flag, initials, primary, secondary, accent, text, outline, status = 'placeholder') {
     return { code, name, flag, initials, kit: { primary, secondary, accent, text, outline },
-      crest: { status, path: `union-logos/${code}.svg` } }
+      crest: { status, referenceSlug: referenceSlugs[code] ?? null, path: `union-logos/${code}.svg` } }
   }
   const entries = [
     team('AUS', 'Australie', '🇦🇺', 'RA', '#ffc32b', '#00563b', '#ffffff', ink, ink),

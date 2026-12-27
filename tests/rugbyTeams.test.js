@@ -46,3 +46,12 @@ test('unknown and incomplete teams use the brand', () => {
     assert.equal(resolve('FRA'), resolve('NAM'))
   } finally { teams.FRA.kit = kit }
 })
+
+test('reference records are separate from permission to show a crest', () => {
+  const entries = Object.values(teams)
+  const gaps = entries.filter(t => t.crest.referenceSlug === null)
+  assert.deepEqual(gaps.map(t => t.code).sort(), ['POR', 'SAM', 'ZIM'])
+  const slugs = entries.map(t => t.crest.referenceSlug).filter(Boolean)
+  assert.equal(new Set(slugs).size, 21)
+  for (const t of entries) assert.equal(t.crest.status, 'placeholder')
+})

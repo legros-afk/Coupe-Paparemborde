@@ -22,6 +22,36 @@ Score snapshots alone drive only generic lead, tie, points and final states. Nev
 2. After clearance, the maintainer reviews a self-contained transparent SVG, 256 × 256 artboard (`viewBox="0 0 256 256"`), original proportions and mandated clear space, no scripts, external references or embedded fonts. Request a compliant export rather than altering protected art. Store as `prototype/union-logos/{CODE}.svg` (uppercase fixture code, e.g. `IRE.svg`), displayed at 48 × 48 CSS px with contain sizing. Check both themes.
 3. Only then set the final `team(...)` argument to `'approved'` for that code. The slot replaces initials and flag only after successful local image load. Missing, broken, unapproved or revoked: retain or restore `'placeholder'`, remove revoked files and clear caches. Test a missing file and a cleared file separately. No assets supplied yet. The demo retains inline French and Irish flags and uses country emoji elsewhere; Windows may render regional letters instead. Keep the country name visible and use locally cleared flag assets for cross-platform release.
 
+### Reference inventory only · FootyLogos.com
+
+Flo supplied the [2027 collection](https://www.footylogos.com/competition/rugby-world-cup-2027). The catalogue review found 21 records for 24 fixture teams. Portugal (POR), Samoa (SAM) and Zimbabwe (ZIM) are absent and their individual pages returned “Not found”. `crest.referenceSlug` is null for these gaps. The other slugs identify **records, not images**; the renderer never requests them.
+
+[Usage terms](https://www.footylogos.com/logo-usage-right): a listing or download grants no trademark, copyright or other permission. Owners retain rights. Identification/editorial treatment may differ from commercial use under applicable law; confirm lawfulness for the intended use. Credit **FootyLogos.com** and link the relevant record where practical if referenced; credit is not permission. Flo’s decision on private reference use is pending. All 24 remain provisional. Any later authorised private use must be local and credited; deployment needs separate approval and clearance.
+
+| Code | FootyLogos.com record |
+| --- | --- |
+| ARG | [argentina-rugby](https://www.footylogos.com/logos/argentina-rugby) |
+| AUS | [australia-rugby](https://www.footylogos.com/logos/australia-rugby) |
+| CAN | [canada-rugby](https://www.footylogos.com/logos/canada-rugby) |
+| CHI | [chile-rugby](https://www.footylogos.com/logos/chile-rugby) |
+| ENG | [england-rugby](https://www.footylogos.com/logos/england-rugby) |
+| FIJ | [fiji-rugby](https://www.footylogos.com/logos/fiji-rugby) |
+| FRA | [france-rugby](https://www.footylogos.com/logos/france-rugby) |
+| GEO | [georgia-rugby](https://www.footylogos.com/logos/georgia-rugby) |
+| HKG | [hong-kong-china-rugby](https://www.footylogos.com/logos/hong-kong-china-rugby) |
+| IRE | [ireland-rugby](https://www.footylogos.com/logos/ireland-rugby) |
+| ITA | [italy-rugby](https://www.footylogos.com/logos/italy-rugby) |
+| JAP | [japan-rugby](https://www.footylogos.com/logos/japan-rugby) |
+| NZL | [new-zealand-rugby](https://www.footylogos.com/logos/new-zealand-rugby) |
+| ROM | [romania-rugby](https://www.footylogos.com/logos/romania-rugby) |
+| SCO | [scotland-rugby](https://www.footylogos.com/logos/scotland-rugby) |
+| RSA | [south-africa-rugby](https://www.footylogos.com/logos/south-africa-rugby) |
+| ESP | [spain-rugby](https://www.footylogos.com/logos/spain-rugby) |
+| TON | [tonga-rugby](https://www.footylogos.com/logos/tonga-rugby) |
+| USA | [united-states-rugby](https://www.footylogos.com/logos/united-states-rugby) |
+| URU | [uruguay-rugby](https://www.footylogos.com/logos/uruguay-rugby) |
+| WAL | [wales-rugby](https://www.footylogos.com/logos/wales-rugby) |
+
 ## Review captures (local only)
 
 `C:/Users/flo_t/AppData/Local/hermes/cache/scratch/` — `coupe-creative-rugby-{mobile,desktop}-{creator,duel,kick,win}.png`. Wins show dark mode. New offline review: `coupe-creative-teams-selector.png` (all teams), `coupe-creative-teams-white-black.png` (England and New Zealand) and `coupe-creative-teams-night-kick.png` (mobile). No rules or live app wiring changed.
