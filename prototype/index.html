@@ -321,6 +321,32 @@
       margin-top: 22px;
       font: 13px Arial;
     }
+    summary { cursor: pointer; padding: 13px 0; min-height: 46px; color: var(--accent); }
+    #catalog {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+    #catalog button { padding: 8px 3px; font-size: 14px; }
+    #catalog button[aria-pressed=true]::before { content: '✓ '; }
+    .strip { display: flex; justify-content: center; margin: 5px auto 0; }
+    .strip i { width: 20px; height: 11px; border: 1px solid currentColor; }
+    .strip i:first-child { width: 40px; }
+    .teams { padding: 10px 4px 0; align-items: start; }
+    .teams > div { min-width: 0; overflow-wrap: anywhere; }
+    .slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 48px;
+      margin-bottom: 4px;
+      font-size: 19px;
+    }
+    .slot b { background: #faf5ec; border: 2px dashed; padding: 4px; border-radius: 6px; font-size: 15px; }
+    .slot small { display: block; font-size: 10px; letter-spacing: 0; }
+    .slot img { width: 48px; height: 48px; object-fit: contain; }
     @media (max-width: 640px) {
       header {
         padding: 10px 0;
@@ -402,24 +428,18 @@
         <h1 tabindex="-1">Le <b>match</b></h1>
         <button id="edit">← Vestiaire</button>
       </div>
+      <details id="picker">
+        <summary>Changer de maillot · 24 équipes</summary>
+        <div class="row">
+          <button id="leftKit">Lou</button>
+          <button id="rightKit">Malo</button>
+        </div>
+        <div id="catalog" role="group" aria-label="Maillots"></div>
+        <p>Maillot · contraste secondaire · détail · numéro · contour</p>
+      </details>
       <div class="panel">
         <div class="field">
-          <div class="teams">
-            <div>
-              <svg viewBox="0 0 30 20" aria-hidden="true">
-                <path fill="#002654" d="M0 0h10v20H0z" />
-                <path fill="white" d="M10 0h10v20H10z" />
-                <path fill="#ed2939" d="M20 0h10v20H20z" /></svg
-              >France
-            </div>
-            <div>
-              <svg viewBox="0 0 30 15" aria-hidden="true">
-                <path fill="#169b62" d="M0 0h10v15H0z" />
-                <path fill="white" d="M10 0h10v15H10z" />
-                <path fill="#ff883e" d="M20 0h10v15H20z" /></svg
-              >Irlande
-            </div>
-          </div>
+          <div class="teams"><div></div><div></div></div>
           <div class="score" id="score"></div>
           <div class="pitch">
             <div class="player"></div>
@@ -466,6 +486,7 @@
     </section>
     <footer>Démo locale · Actions fictives · Rien n’est enregistré</footer>
   </main>
+  <script src="../src/data/rugbyTeams.js"></script>
   <script>
     const $ = (id) => document.getElementById(id),
       skin = ["#ffdfc5", "#f5bc91", "#db925d", "#ae6443", "#84462e", "#603627"],
@@ -487,35 +508,64 @@
     const ink = "#1a1208",
       cream = "#faf5ec";
     // Local fixture metadata; never part of the saved avatar.
-    const kits = new Map([
-      [
-        "FRA",
-        {
-          primary: "#1345ad",
-          secondary: "#ffffff",
-          accent: "#ee3046",
-          text: "#ffffff",
-          outline: cream,
-        },
-      ],
-      [
-        "IRL",
-        {
-          primary: "#006541",
-          secondary: "#ffffff",
-          accent: "#ff883e",
-          text: "#ffffff",
-          outline: cream,
-        },
-      ],
-    ]);
-    const brand = {
-      primary: "#ff6b45",
-      secondary: cream,
-      accent: "#00b4a0",
-      text: ink,
-      outline: ink,
+    const { teams, resolve } = globalThis.RugbyTeams;
+    const sides = ["FRA", "IRE"];
+    const flags = {
+      FRA: `<svg viewBox="0 0 30 20" aria-hidden="true">
+                <path fill="#002654" d="M0 0h10v20H0z" />
+                <path fill="white" d="M10 0h10v20H10z" />
+                <path fill="#ed2939" d="M20 0h10v20H20z" /></svg
+              >`,
+      IRE: `<svg viewBox="0 0 30 15" aria-hidden="true">
+                <path fill="#169b62" d="M0 0h10v15H0z" />
+                <path fill="white" d="M10 0h10v15H10z" />
+                <path fill="#ff883e" d="M20 0h10v15H20z" /></svg
+              >`,
     };
+    function palette(kit) {
+      return `<span class="strip">${Object.entries(kit).map(([key, hex]) =>
+        `<i title="${key} ${hex}" style="background:${hex}"></i>`).join("")}</span>`;
+    }
+    function badge(el, code) {
+      const t = resolve(code);
+      el.innerHTML = `<div class="slot"></div>${t.name}${palette(t.kit)}`;
+      const slot = el.firstChild;
+      slot.innerHTML = `<b>${t.initials}<small>Provisoire</small></b>
+        <span aria-hidden="true">${flags[t.code] ?? t.flag}</span>`;
+      if (t.crest.status !== "approved" || t.crest.path !== `union-logos/${t.code}.svg`) return;
+      const img = new Image();
+      img.alt = `Emblème · ${t.name}`;
+      img.onload = () => slot.replaceChildren(img);
+      img.src = t.crest.path;
+    }
+    let editing = 0;
+    const sideButtons = [$("leftKit"), $("rightKit")];
+    function syncPicker() {
+      sideButtons.forEach((button, i) => {
+        button.textContent = `${i ? "Malo" : "Lou"} · ${resolve(sides[i]).name}`;
+        button.setAttribute("aria-pressed", String(editing === i));
+        badge(document.querySelectorAll(".teams > div")[i], sides[i]);
+      });
+      for (const button of $("catalog").children)
+        button.setAttribute("aria-pressed", String(button.value === sides[editing]));
+    }
+    sideButtons.forEach((button, i) => button.onclick = () => {
+      editing = i;
+      syncPicker();
+    });
+    for (const t of Object.values(teams).sort((a, b) => a.name.localeCompare(b.name, "fr"))) {
+      const button = document.createElement("button");
+      button.value = t.code;
+      button.innerHTML = t.name + palette(t.kit);
+      button.onclick = () => {
+        sides[editing] = t.code;
+        syncPicker();
+        refresh();
+        render();
+      };
+      $("catalog").append(button);
+    }
+    syncPicker();
     function oval(x, y, angle) {
       return `<g class="oval" transform="translate(${x} ${y}) rotate(${angle})" stroke="${ink}" stroke-width="4">
         <ellipse rx="36" ry="21" fill="white"/>
@@ -524,7 +574,7 @@
     }
     function player(a, team = "FRA", right = false, pose = "carry") {
       const face = skin[a.skin],
-        { primary, secondary, accent, text, outline } = kits.get(team) ?? brand;
+        { primary, secondary, accent, text, outline } = resolve(team).kit;
       const kick = pose === "kick",
         pass = pose === "pass",
         win = pose === "win",
@@ -575,7 +625,7 @@
       ],
     };
     function refresh() {
-      $("preview").innerHTML = player(me);
+      $("preview").innerHTML = player(me, sides[0]);
       document
         .querySelectorAll("#fields button")
         .forEach((b) =>
@@ -646,7 +696,7 @@
                 ? "win"
                 : "carry"
               : "support";
-        el.innerHTML = player(i ? rival : me, i ? "IRL" : "FRA", i, pose);
+        el.innerHTML = player(i ? rival : me, sides[i], i, pose);
         el.classList.remove("pop");
         if (side === i || finished) {
           void el.offsetWidth;
@@ -663,7 +713,7 @@
             : "Coup d’envoi !"
           : `${names[leader]} ${old >= 0 && leader !== old ? "reprend la main !" : "en tête !"}`;
       $("call").innerHTML =
-        `<b>${delta ? { try: "Essai", conversion: "Transformation", penalty: "Pénalité" }[event] + " · " + names[side] + " +" + delta + " · " : finished ? "Fin du match · " : ""}</b>${title}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)"> France ${l}, Irlande ${r}</span>`;
+        `<b>${delta ? { try: "Essai", conversion: "Transformation", penalty: "Pénalité" }[event] + " · " + names[side] + " +" + delta + " · " : finished ? "Fin du match · " : ""}</b>${title}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)"> ${resolve(sides[0]).name} ${l}, ${resolve(sides[1]).name} ${r}</span>`;
       $("points").hidden = $("end").hidden = finished;
     }
     const conversion = document.querySelector('[data-event="conversion"]');
