@@ -17,8 +17,8 @@ test('kits match exactly the 24 fixture codes and local country labels', () => {
     assert.equal(t.code, code)
     assert.equal(t.name, PAR_CODE[code].nom)
     assert.equal(t.flag, PAR_CODE[code].drapeau)
-    if (t.crest.status === 'placeholder') assert.equal(t.crest.path, null)
-    else assert.match(t.crest.path, new RegExp(`^union-logos/${code}[.](svg|png)$`))
+    assert.equal(t.crest.status, 'private-prototype')
+    assert.match(t.crest.path, new RegExp(`^union-logos/${code}[.](svg|png)$`))
   }
 })
 
@@ -55,20 +55,27 @@ test('reference records are separate from permission to show a crest', () => {
   assert.deepEqual(gaps.map(t => t.code).sort(), ['POR', 'SAM', 'ZIM'])
   const slugs = entries.map(t => t.crest.referenceSlug).filter(Boolean)
   assert.equal(new Set(slugs).size, 21)
-  assert.deepEqual(entries.filter(t => t.crest.status !== 'private-prototype'), gaps)
-  for (const { crest } of gaps) assert.equal(crest.status, 'placeholder')
+  for (const { code, crest } of gaps) assert.equal(crest.path, `union-logos/${code}.png`)
 })
 
-test('private prototype has exactly 21 credited, self-contained local images', () => {
+test('private prototype has exactly 24 credited, self-contained local images', () => {
   const dir = new URL('../prototype/union-logos/', import.meta.url)
   const credits = readFileSync(new URL('ATTRIBUTION.md', dir), 'utf8')
   const files = readdirSync(dir).filter(file => file !== 'ATTRIBUTION.md')
   const local = Object.values(teams).filter(t => t.crest.status === 'private-prototype')
-  assert.equal(local.length, 21)
+  assert.equal(local.length, 24)
+  assert.ok(credits.includes('[POR.png](https://www.logo.dev/search/brands/fpr.pt)'))
+  assert.ok(credits.includes('[SAM.png](https://www.logo.dev/search/brands/samoarugbyunion.com)'))
+  assert.ok(credits.includes('ZIM.png — Flo-supplied via Discord; original source not provided'))
   assert.deepEqual(files.map(file => `union-logos/${file}`).sort(), local.map(t => t.crest.path).sort())
   for (const { crest } of local) {
     const file = crest.path.split('/')[1]
-    assert.ok(credits.includes(`[${file}](https://www.footylogos.com/logos/${crest.referenceSlug}-rugby)`))
+    if (!crest.referenceSlug) {
+      const png = readFileSync(new URL(file, dir))
+      assert.equal(png.readUInt32BE(16), 512)
+      assert.equal(png.readUInt32BE(20), 512)
+      assert.equal(png[25], 6) // RGBA
+    } else assert.ok(credits.includes(`[${file}](https://www.footylogos.com/logos/${crest.referenceSlug}-rugby)`))
     const data = readFileSync(new URL(file, dir))
     if (file.endsWith('.png')) {
       assert.equal(data.subarray(0, 16).toString('hex'), '89504e470d0a1a0a0000000d49484452')
