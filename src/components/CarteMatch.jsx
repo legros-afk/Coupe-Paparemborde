@@ -26,12 +26,14 @@ function Team({ code, owner }) {
 }
 
 export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
-  const [showIntro, setShowIntro] = useState(false)
-  if (showIntro) return <DuelIntro match={match} home={homeUser} away={awayUser} onFinish={onClick} />
+  const [intro, setIntro] = useState(null)
+  if (intro) return <DuelIntro {...intro} />
 
   function openChat() {
-    if (homeUser && awayUser && homeUser.uid !== awayUser.uid && claimIntro(match.id)) {
-      setShowIntro(true)
+    const won = match.statut === 'TERMINE' && Number.isFinite(match.homeScore) &&
+      Number.isFinite(match.awayScore) && match.homeScore !== match.awayScore
+    if (homeUser && awayUser && homeUser.uid !== awayUser.uid && claimIntro(match.id, won)) {
+      setIntro({ match, home: homeUser, away: awayUser, won, onFinish: onClick })
     } else {
       onClick()
     }

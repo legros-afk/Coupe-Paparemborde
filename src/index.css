@@ -96,6 +96,10 @@
   clip-path: polygon(0 23%, 28% 27%, 36% 0, 55% 20%, 92% 4%, 82% 36%, 100% 44%, 84% 60%, 95% 82%, 65% 77%, 51% 100%, 41% 74%, 8% 92%, 18% 60%, 0 51%, 12% 42%);
   animation: impact .32s .35s both;
 }
+.victory {
+  text-shadow: 3px 3px #1a1208, 5px 5px #e8401c;
+  animation: impact .36s .25s both;
+}
 @keyframes challenge { from { transform: translateX(var(--entry)); } }
 @keyframes impact {
   from { opacity: 0; transform: rotate(-18deg) scale(3); }
