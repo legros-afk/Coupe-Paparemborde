@@ -21,6 +21,7 @@ async function createProfile(user, inviteCode) {
     photoDriveId: '',
     countryCodes: [],
     isAdmin:      false,
+    approved:     false,
     inviteCode,
     createdAt:    Date.now(),
   })

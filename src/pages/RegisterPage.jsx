@@ -62,7 +62,7 @@ export default function RegisterPage() {
         await setDoc(doc(db, COLLECTION_USERS, cred.user.uid), {
           uid: cred.user.uid, prenom, nom, email,
           photoUrl: '', photoDriveId: '',
-          countryCodes: [], isAdmin: false,
+          countryCodes: [], isAdmin: false, approved: false,
           inviteCode: codeFamille.trim(),
           createdAt: Date.now(),
         })

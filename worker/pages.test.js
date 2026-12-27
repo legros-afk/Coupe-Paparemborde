@@ -4,7 +4,7 @@ import worker from './pages.js'
 
 const env = {
   SPORTSAPI_KEY: 'dummy', SESSION_SECRET: 'dummy-signing', FIREBASE_WEB_API_KEY: 'dummy-web',
-  FAMILY_UIDS: 'tester',
+  FIREBASE_PROJECT_ID: 'demo-family',
   ASSETS: { fetch: async request => new Response(`asset:${new URL(request.url).pathname}`) },
 }
 

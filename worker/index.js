@@ -8,8 +8,7 @@ const failed = () => json({ error: 'Relay unavailable' }, 502)
 
 async function authenticated(request, env, send) {
   const token = /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1]
-  const family = new Set(String(env.FAMILY_UIDS ?? '').split(',').map(uid => uid.trim()).filter(Boolean))
-  if (!token || !env.FIREBASE_WEB_API_KEY || family.size === 0) return false
+  if (!token || !env.FIREBASE_WEB_API_KEY || !env.FIREBASE_PROJECT_ID) return false
   const url = new URL(env.FIREBASE_AUTH_BASE || 'https://identitytoolkit.googleapis.com/v1/accounts:lookup')
   url.searchParams.set('key', env.FIREBASE_WEB_API_KEY)
   const response = await send(url, {
@@ -18,7 +17,19 @@ async function authenticated(request, env, send) {
   })
   if (!response.ok) return false
   const user = (await response.json()).users?.[0]
-  return Boolean(user?.localId && !user.disabled && family.has(user.localId))
+  if (!user?.localId || user.disabled) return false
+
+  // Registration creates a pending profile after Firestore validates the invite code.
+  // Reading it with the user's own token lets admin approval and Firestore rules agree.
+  const root = env.FIRESTORE_BASE || `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/databases/(default)/documents`
+  const profileUrl = new URL(`${root.replace(/\/+$/, '')}/users/${encodeURIComponent(user.localId)}`)
+  const profile = await send(profileUrl, {
+    redirect: 'error', headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!profile.ok) return false
+  const data = await profile.json()
+  const approved = data.fields?.approved
+  return approved === undefined || approved.booleanValue === true
 }
 
 async function signingKey(secret) {

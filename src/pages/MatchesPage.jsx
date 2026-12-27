@@ -45,6 +45,7 @@ export default function MatchesPage() {
     connecting: 'Connexion au direct…',
     reconnecting: 'Reconnexion au direct…',
     idle: 'Direct indisponible',
+    pending: 'En attente d’approbation',
   }[liveStatus]
 
   const filtered = allMatches

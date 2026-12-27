@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from './AuthContext'
+import { useCurrentUser } from '../hooks/useCurrentUser'
 import { applyMatchFrame, normalizeMatch, routeProviderFrame } from '../utils/liveData.js'
 
 const LiveDataContext = createContext({
@@ -15,6 +16,7 @@ const SOCKET_SILENCE = 90_000
 
 export function LiveDataProvider({ children }) {
   const { user } = useAuth()
+  const profile = useCurrentUser(user?.uid)
   const [liveMatches, setLiveMatches] = useState([])
   const [incidentsByMatch, setIncidentsByMatch] = useState({})
   const [status, setStatus] = useState(enabled ? 'idle' : 'disabled')
@@ -28,6 +30,13 @@ export function LiveDataProvider({ children }) {
     }
     if (!user) {
       setStatus('idle')
+      setLiveMatches([])
+      setIncidentsByMatch({})
+      requestRef.current = null
+      return undefined
+    }
+    if (!profile || profile.approved === false) {
+      setStatus(profile?.approved === false ? 'pending' : 'idle')
       setLiveMatches([])
       setIncidentsByMatch({})
       requestRef.current = null
@@ -247,7 +256,7 @@ export function LiveDataProvider({ children }) {
       if (socket) socket.close()
       socket = null
     }
-  }, [user?.uid])
+  }, [user?.uid, profile?.uid, profile?.approved])
 
   const loadIncidents = useCallback(async providerId => {
     if (!/^\d+$/.test(String(providerId)) || !requestRef.current) return []

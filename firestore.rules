@@ -6,27 +6,32 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isAdmin() {
-      return isSignedIn() &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
-    }
-
-    // Membre de la famille = possède un document users/. Un compte Google
-    // quelconque (sans code famille) ne peut donc rien lire.
+    // Membre de la famille : possède un document users/.
     function hasProfile() {
       return isSignedIn() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    // Users collection
-    // Création : le code famille (config/registration) est obligatoire et le
-    // profil démarre sans privilège ni pays. Mise à jour : un membre ne touche
-    // que ses champs cosmétiques ; pays et rôle admin restent admin-only.
-    // (Les points ne sont plus stockés : le classement est dérivé des matchs.)
+    // Les profils existants sans champ approved restent membres.
+    // Les nouvelles inscriptions créent explicitement approved == false.
+    function isApproved() {
+      return hasProfile() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('approved', true) == true;
+    }
+
+    function isAdmin() {
+      return isApproved() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // Users : un membre approuvé lit les profils, un pending lit seulement le sien.
+    // Création : code famille valide et approved == false obligatoire.
+    // Seul un admin peut approuver, refuser ou attribuer les pays et rôles.
     match /users/{userId} {
-      allow read:   if hasProfile() || (isSignedIn() && request.auth.uid == userId);
+      allow read:   if isApproved() || (isSignedIn() && request.auth.uid == userId);
       allow create: if isSignedIn() && request.auth.uid == userId
         && request.resource.data.isAdmin == false
+        && request.resource.data.approved == false
         && request.resource.data.countryCodes is list
         && request.resource.data.countryCodes.size() == 0
         && request.resource.data.inviteCode == get(/databases/$(database)/documents/config/registration).data.inviteCode;
@@ -36,17 +41,16 @@ service cloud.firestore {
                  .hasOnly(['prenom', 'nom', 'photoUrl', 'photoDriveId']));
     }
 
-    // Matches collection — admin write, family read
+    // Matches : lecture réservée aux membres approuvés, écriture admin.
     match /matches/{matchId} {
-      allow read:  if hasProfile();
+      allow read:  if isApproved();
       allow write: if isAdmin();
     }
 
-    // Chat — réservé aux membres. Messages immuables (pas d'édition ni de
-    // suppression) et signés : userId doit être celui de l'auteur.
+    // Chat : membres approuvés uniquement. Messages immuables et signés.
     match /chats/{salonId}/messages/{messageId} {
-      allow read: if hasProfile();
-      allow create: if hasProfile()
+      allow read: if isApproved();
+      allow create: if isApproved()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.texte is string
         && request.resource.data.texte.size() > 0
@@ -54,8 +58,7 @@ service cloud.firestore {
         && request.resource.data.timestamp is number;
     }
 
-    // Config (code famille) — admin only ; les règles y accèdent via get()
-    // sans que les clients aient besoin du droit de lecture.
+    // Config : admin uniquement. Les règles y accèdent sans droit client direct.
     match /config/{docId} {
       allow read, write: if isAdmin();
     }

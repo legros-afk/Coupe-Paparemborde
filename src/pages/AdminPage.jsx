@@ -76,8 +76,10 @@ export default function AdminPage() {
 // ── Membres ────────────────────────────────────────────────────────────────────
 
 function OngletMembres() {
-  const users = useUsers()
+  const users = useUsers(true)
   const { matches } = useMatches()
+  const pending = users.filter(user => user.approved === false)
+  const members = users.filter(user => user.approved !== false)
   const [selected, setSelected] = useState(null)
   const [codes, setCodes]       = useState([])
   const [saving, setSaving]     = useState(false)
@@ -91,8 +93,8 @@ function OngletMembres() {
       .catch(() => {})
   }, [])
 
-  const standings    = computeStandings(users, matches)
-  const codeVersUser = buildCodeToUser(users)
+  const standings    = computeStandings(members, matches)
+  const codeVersUser = buildCodeToUser(members)
 
   function showToast(msg) { setToast(msg); setTimeout(() => setToast(null), 2500) }
 
@@ -101,6 +103,15 @@ function OngletMembres() {
     try {
       await setDoc(doc(db, COLLECTION_CONFIG, 'registration'), { inviteCode: inviteCode.trim() }, { merge: true })
       showToast('Code famille enregistré')
+    } catch (e) { showToast('Erreur : ' + e.message) }
+    finally { setSaving(false) }
+  }
+
+  async function approveUser(member) {
+    setSaving(true)
+    try {
+      await updateDoc(doc(db, COLLECTION_USERS, member.uid), { approved: true })
+      showToast(`Accès accordé à ${member.prenom} ${member.nom}`)
     } catch (e) { showToast('Erreur : ' + e.message) }
     finally { setSaving(false) }
   }
@@ -144,6 +155,29 @@ function OngletMembres() {
         </div>
       )}
 
+      {pending.length > 0 && (
+        <section className="bg-orange-50 border border-orange-200 rounded-2xl px-4 py-3 flex flex-col gap-3">
+          <div>
+            <h2 className="font-bold text-sm text-warm-black">Demandes en attente</h2>
+            <p className="text-xs text-warm-gray">Ces comptes ne peuvent rien consulter avant votre approbation.</p>
+          </div>
+          {pending.map(member => (
+            <div key={member.uid} className="bg-white rounded-xl px-3 py-3 flex items-center gap-3 shadow-sm">
+              <PhotoProfil url={member.photoUrl} prenom={member.prenom} size={40} />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-sm text-warm-black truncate">{member.prenom} {member.nom}</p>
+                <p className="text-xs text-warm-gray truncate">{member.email}</p>
+                {member.createdAt && <p className="text-[11px] text-warm-gray">Inscrit le {formatDate(member.createdAt)}</p>}
+              </div>
+              <button onClick={() => approveUser(member)} disabled={saving}
+                className="bg-teal-rwc text-white text-xs font-bold px-3 py-2 rounded-full disabled:opacity-40">
+                Approuver
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
+
       {/* Attribution dialog */}
       {selected && (
         <div className="fixed inset-0 bg-black/40 z-40 flex items-end justify-center" onClick={() => setSelected(null)}>
@@ -181,9 +215,9 @@ function OngletMembres() {
       )}
 
       {showDraw && (
-        <DrawCeremony users={users} onCancel={() => setShowDraw(false)} onConfirm={confirmDraw} />
+        <DrawCeremony users={members} onCancel={() => setShowDraw(false)} onConfirm={confirmDraw} />
       )}
-      <button onClick={() => setShowDraw(true)} disabled={saving || !users.length} className="action">
+      <button onClick={() => setShowDraw(true)} disabled={saving || !members.length} className="action">
         <Icon name="shuffle" /> Tirage au sort des pays
       </button>
 
@@ -203,7 +237,7 @@ function OngletMembres() {
         </div>
       </div>
 
-      <p className="text-xs text-warm-gray">{users.length} membre(s) inscrit(s)</p>
+      <p className="text-xs text-warm-gray">{members.length} membre(s) approuvé(s) · {pending.length} en attente</p>
 
       {standings.map(u => (
         <div key={u.uid} className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm">

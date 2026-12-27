@@ -13,11 +13,16 @@ import ProfilePage   from './pages/ProfilePage'
 import AdminPage     from './pages/AdminPage'
 import LoadingSpinner from './components/LoadingSpinner'
 import SourceAttribution from './components/SourceAttribution'
+import PendingApprovalPage from './pages/PendingApprovalPage'
+import { useCurrentUser } from './hooks/useCurrentUser'
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
+  const profile = useCurrentUser(user?.uid)
   if (loading) return <LoadingSpinner label="Chargement…" />
-  return user ? children : <Navigate to="/login" replace />
+  if (!user) return <Navigate to="/login" replace />
+  if (profile?.approved === false) return <PendingApprovalPage />
+  return children
 }
 
 function PublicRoute({ children }) {

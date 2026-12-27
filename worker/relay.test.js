@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createRelay } from './index.js'
 
 const pack = JSON.parse(readFileSync(new URL('../tests/fixtures/live/rugby.json', import.meta.url)))
-const env = { SPORTSAPI_KEY: 'dummy-sports-secret', SESSION_SECRET: 'test-signing-only', FIREBASE_WEB_API_KEY: 'dummy-web', FAMILY_UIDS: 'tester' }
+const env = { SPORTSAPI_KEY: 'dummy-sports-secret', SESSION_SECRET: 'test-signing-only', FIREBASE_WEB_API_KEY: 'dummy-web', FIREBASE_PROJECT_ID: 'demo-family' }
 class Socket extends EventTarget {
   sent = []
   accept() { this.accepted = true }
@@ -14,16 +14,24 @@ class Socket extends EventTarget {
 }
 function setup() {
   const upstream = new Socket(), server = new Socket(), client = new Socket()
-  const state = { time: 1800000000000, requests: [], auth: [], upstream, server, client }
+  const state = { time: 1800000000000, requests: [], auth: [], profiles: [], upstream, server, client }
   const worker = createRelay({
     now: () => state.time, pair: () => [client, server], switching: webSocket => ({ status: 101, webSocket }),
     async send(url, options) {
       if (url.hostname === 'identitytoolkit.googleapis.com') {
         state.auth.push([url.href, options.method, JSON.parse(options.body)])
         const idToken = JSON.parse(options.body).idToken
-        const users = { 'dummy-good': 'tester', 'dummy-outsider': 'outsider' }
+        const users = { 'dummy-good': 'tester', 'dummy-outsider': 'outsider', 'dummy-pending': 'pending', 'dummy-legacy': 'legacy' }
         return users[idToken]
           ? Response.json({ users: [{ localId: users[idToken] }] }) : Response.json({}, { status: 400 })
+      }
+      if (url.hostname === 'firestore.googleapis.com') {
+        state.profiles.push([url.href, options])
+        const uid = decodeURIComponent(url.pathname.split('/').pop())
+        if (uid === 'outsider') return Response.json({}, { status: 404 })
+        const fields = { prenom: { stringValue: 'Test' } }
+        if (uid !== 'legacy') fields.approved = { booleanValue: !state.revoke && uid !== 'pending' }
+        return Response.json({ name: url.href, fields })
       }
       state.requests.push([url, options])
       if (options.headers.Upgrade) return { status: 101, webSocket: upstream }
@@ -52,27 +60,50 @@ function setup() {
   return state
 }
 
-test('auth precedes cache and ticket; Firebase gets POST, not upstream credentials', async () => {
+test('auth and admin approval precede cache and ticket; Firebase gets POST, not upstream credentials', async () => {
   const s = setup()
   for (const path of ['/api/live', '/ws-ticket']) {
     assert.equal((await s.call(path, '')).status, 401)
     assert.equal((await s.call(path, 'bad')).status, 401)
     assert.equal((await s.call(path, 'dummy-outsider')).status, 401)
+    assert.equal((await s.call(path, 'dummy-pending')).status, 401)
   }
   assert.equal(s.requests.length, 0)
   assert.deepEqual(s.auth[0], ['https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=dummy-web', 'POST', { idToken: 'bad' }])
   assert.equal((await s.call('/api/live')).status, 200)
+  assert.equal(s.profiles.at(-1)[0], 'https://firestore.googleapis.com/v1/projects/demo-family/databases/(default)/documents/users/tester')
+  assert.deepEqual(s.profiles.at(-1)[1].headers, { Authorization: 'Bearer dummy-good' })
   assert.equal((await s.call('/api/live', 'bad')).status, 401)
   assert.equal((await s.call('/api/match/x')).status, 404)
 })
 
-test('missing family allowlist fails closed even with a valid Firebase account', async () => {
+test('missing Firebase project config fails closed before any auth request', async () => {
   const s = setup()
   const response = await s.worker.fetch(new Request('https://relay.test/api/live', {
     headers: { Authorization: 'Bearer dummy-good' },
-  }), { ...env, FAMILY_UIDS: '' })
+  }), { ...env, FIREBASE_PROJECT_ID: '' })
   assert.equal(response.status, 401)
   assert.equal(s.requests.length, 0)
+  assert.equal(s.auth.length, 0)
+  assert.equal(s.profiles.length, 0)
+})
+
+test('legacy family profiles without an approved field remain approved', async () => {
+  const s = setup()
+  assert.equal((await s.call('/api/live', 'dummy-legacy')).status, 200)
+  assert.equal(s.profiles.length, 1)
+})
+
+test('admin approval is checked on REST requests including cache hits', async () => {
+  const s = setup()
+  assert.equal((await s.call('/api/live')).status, 200)
+  assert.equal((await s.call('/api/live')).status, 200)
+  assert.equal(s.requests.length, 1)
+  assert.equal(s.profiles.length, 2)
+  s.revoke = true
+  assert.equal((await s.call('/api/live')).status, 401)
+  assert.equal(s.requests.length, 1)
+  assert.equal(s.profiles.length, 3)
 })
 
 test('normalized REST, short cache, no key or token forwarding to clients', async () => {
