@@ -107,7 +107,7 @@
       background: var(--card);
     }
     .art,
-    .arena {
+    .field {
       position: relative;
       isolation: isolate;
       color: #1a1208;
@@ -115,7 +115,7 @@
       overflow: hidden;
     }
     .art:before,
-    .arena:before {
+    .field:before {
       content: "";
       position: absolute;
       inset: 0;
@@ -155,8 +155,8 @@
     }
     .art .tag {
       position: absolute;
-      bottom: 8%;
-      left: 6%;
+      top: 6%;
+      left: 3%;
     }
     .options {
       padding: 22px;
@@ -198,25 +198,56 @@
       background: #faf5ec;
       color: #1a1208;
     }
-    .arena {
+    .field {
       background: linear-gradient(101deg, #ff6b45 49.8%, #00b4a0 50%);
       padding: 18px 0 12px;
     }
-    .arena:after {
+    .field {
+      padding-bottom: 0;
+    }
+    .grass {
+      position: absolute;
+      inset: 62% 0 0;
+      background: #347552;
+      border-top: 4px solid #faf5ec;
+      z-index: -1;
+    }
+    .grass:before {
       content: "";
       position: absolute;
-      inset: 76% -10% -20%;
-      transform: skew(-16deg);
-      border-top: 4px solid #faf5ec;
-      background:
-        linear-gradient(
-          90deg,
-          transparent 49.7%,
-          #faf5ec 49.7% 50.3%,
-          transparent 50.3%
-        ),
-        #1a12082b;
+      inset: 30% 0;
+      border-top: 3px dashed #faf5ec;
+      border-bottom: 4px solid #faf5ec;
+    }
+    .posts,
+    .flight {
+      position: absolute;
+      height: 100%;
+      width: 100%;
+      pointer-events: none;
+    }
+    .flight {z-index:1}
+    .posts {
       z-index: -1;
+    }
+    .field .names,
+    .field .score {
+      background: #1a1208;
+      color: #faf5ec;
+      padding: 5px 0;
+      -webkit-text-stroke: 0;
+      text-shadow: none;
+    }
+    .field .score {
+      width: fit-content;
+      padding: 0 18px;
+      border-radius: 12px;
+      margin: 10px auto;
+      font-variant-numeric: tabular-nums;
+    }
+    .field .names {
+      background: #faf5ec;
+      color: #1a1208;
     }
     .teams,
     .names {
@@ -238,7 +269,7 @@
       -webkit-text-stroke: 2px #1a1208;
       text-shadow: 3px 4px #1a1208;
     }
-    .ring {
+    .pitch {
       display: flex;
       position: relative;
       justify-content: space-evenly;
@@ -251,13 +282,6 @@
     .player svg {
       display: block;
       width: 100%;
-    }
-    .bolt {
-      position: absolute;
-      width: 15%;
-      left: 42.5%;
-      top: 26%;
-      transform: rotate(-8deg);
     }
     .names {
       margin: 0;
@@ -279,7 +303,7 @@
       margin-bottom: 12px;
     }
     .controls button {
-      flex: 1;
+      flex: 1 1 45%;
     }
     .pop {
       animation: pop 0.3s ease-out;
@@ -334,7 +358,7 @@
         padding: 4px;
         font-size: 14px;
       }
-      .arena {
+      .field {
         padding-top: 14px;
       }
       .row button {
@@ -348,7 +372,7 @@
     @media (prefers-reduced-motion: reduce) {
       * {
         animation: none !important;
-        transform: none !important;
+        transition: none !important;
       }
     }
   </style>
@@ -362,7 +386,7 @@
       <div class="studio panel">
         <div class="art">
           <div id="preview" style="display: contents"></div>
-          <span class="tag">Lou · N° 15</span>
+          <span class="tag">Lou</span>
         </div>
         <div class="options">
           <div id="fields" style="display: grid; gap: inherit"></div>
@@ -375,11 +399,11 @@
     </section>
     <section id="game" hidden>
       <div class="row">
-        <h1 tabindex="-1">Le <b>duel</b></h1>
+        <h1 tabindex="-1">Le <b>match</b></h1>
         <button id="edit">← Vestiaire</button>
       </div>
       <div class="panel">
-        <div class="arena">
+        <div class="field">
           <div class="teams">
             <div>
               <svg viewBox="0 0 30 20" aria-hidden="true">
@@ -397,31 +421,31 @@
             </div>
           </div>
           <div class="score" id="score"></div>
-          <div class="ring">
+          <div class="pitch">
             <div class="player"></div>
-            <svg class="bolt" viewBox="0 0 100 125" aria-hidden="true">
+            <svg class="posts" viewBox="0 0 200 254" aria-hidden="true">
               <path
-                fill="#c8d430"
+                d="M64 8V169M136 8V169M64 85H136"
                 stroke="#1a1208"
-                stroke-width="4"
-                d="M50 4h36L62 44h28L16 119l22-50H10Z"
+                stroke-width="11"
               />
-              <text
-                x="48"
-                y="73"
-                text-anchor="middle"
-                font-family="Arial"
-                font-weight="1000"
-                font-style="italic"
-                font-size="40"
-                stroke="#1a1208"
-                stroke-width="7"
-                paint-order="stroke"
-                fill="#faf5ec"
-              >
-                VS
-              </text>
+              <path
+                d="M64 8V169M136 8V169M64 85H136"
+                stroke="#faf5ec"
+                stroke-width="6"
+              />
+              <path
+                d="M64 137V169M136 137V169"
+                stroke="#c8d430"
+                stroke-width="12"
+              />
             </svg>
+            <svg
+              class="flight"
+              viewBox="0 0 200 254"
+              aria-hidden="true"
+              id="flight"
+            ></svg>
             <div class="player"></div>
           </div>
           <div class="names"><span>Lou</span><span>Malo</span></div>
@@ -429,15 +453,18 @@
         <div class="call" role="status" id="call"></div>
       </div>
       <div id="points" class="controls">
-        <button>Lou +3</button><button>Lou +5</button><button>Malo +3</button
-        ><button>Malo +5</button>
+        <button data-event="try">Lou · Essai +5</button
+        ><button data-event="try">Malo · Essai +5</button>
+        <button data-event="penalty">Lou · Pénalité +3</button
+        ><button data-event="penalty">Malo · Pénalité +3</button>
+        <button data-event="conversion" hidden>Transformation +2</button>
       </div>
       <div class="row">
         <button id="reset">Rejouer</button
         ><button id="end" class="cta">Siffler la fin</button>
       </div>
     </section>
-    <footer>Démo locale · Scores fictifs · Rien n’est enregistré</footer>
+    <footer>Démo locale · Actions fictives · Rien n’est enregistré</footer>
   </main>
   <script>
     const $ = (id) => document.getElementById(id),
@@ -456,23 +483,82 @@
       bare: "",
     };
     const me = { v: 1, skin: 2, cut: "wave", hair: "ink", detail: "specs" },
-      rival = { skin: 4, cut: "curls", hair: "gold", detail: "tape" };
-    function player(a, right = false, pose = "ready", ball = false) {
+      rival = { v: 1, skin: 4, cut: "curls", hair: "gold", detail: "tape" };
+    const ink = "#1a1208",
+      cream = "#faf5ec";
+    // Local fixture metadata; never part of the saved avatar.
+    const kits = new Map([
+      [
+        "FRA",
+        {
+          primary: "#1345ad",
+          secondary: "#ffffff",
+          accent: "#ee3046",
+          text: "#ffffff",
+          outline: cream,
+        },
+      ],
+      [
+        "IRL",
+        {
+          primary: "#006541",
+          secondary: "#ffffff",
+          accent: "#ff883e",
+          text: "#ffffff",
+          outline: cream,
+        },
+      ],
+    ]);
+    const brand = {
+      primary: "#ff6b45",
+      secondary: cream,
+      accent: "#00b4a0",
+      text: ink,
+      outline: ink,
+    };
+    function oval(x, y, angle) {
+      return `<g class="oval" transform="translate(${x} ${y}) rotate(${angle})" stroke="${ink}" stroke-width="4">
+        <ellipse rx="36" ry="21" fill="white"/>
+        <path d="M-35 0Q0 -28 35 0Q0 -42 -35 0M-35 0Q0 28 35 0Q0 42 -35 0" fill="#c8d430" stroke-width="2"/>
+        <path d="M-34 0H34M-10 -4v8M-3 -4v8M4 -4v8M11 -4v8" stroke-width="3"/></g>`;
+    }
+    function player(a, team = "FRA", right = false, pose = "carry") {
       const face = skin[a.skin],
-        kit = right ? "#00d4bc" : "#e8401c",
-        ink = "#1a1208",
-        white = "#faf5ec";
-      const arm = (flip, up) =>
-        `<g transform="${flip ? "translate(200 0) scale(-1 1)" : ""}"><path d="M66 137L41 154L${up ? "22 89" : "30 129"}" stroke-width="24"/><path d="M66 137L41 154L${up ? "22 89" : "30 129"}" stroke="${face}" stroke-width="15"/><g transform="translate(${up ? "22 83" : "30 126"}) rotate(-12)"><rect x="-13" y="6" width="26" height="16" rx="3" fill="${white}"/><rect x="-17" y="-20" width="35" height="33" rx="13" fill="${kit}"/><path d="M8 0Q23 -12 20 5Q19 15 6 13" fill="${kit}"/><path stroke="${white}" d="M-9 -9h9"/></g></g>`;
-      return `<svg aria-hidden="true" viewBox="0 0 200 220"><ellipse cx="100" cy="207" rx="77" ry="8" fill="#1a120845"/><g stroke="${ink}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="${ink}" transform="${right ? "translate(200 0) scale(-1 1)" : ""}">
- <path d="M67 161L57 195H83L98 169L117 195H141L132 161Z" fill="${white}"/><path d="M54 190H85V205H39Q39 193 54 190M114 190H142Q161 193 159 205H114ZM67 148H133L141 175H109L100 167L91 175H59Z"/>
- ${arm(false, ["win", "salute"].includes(pose))}${arm(true, ["win", "lead"].includes(pose))}
- <path fill="${kit}" d="M75 113L47 131L61 148L70 142L67 159H133L130 142L139 148L153 131L125 113Z"/><path d="M77 128L100 143L123 128" stroke="${white}" stroke-width="8" fill="none"/>
+        { primary, secondary, accent, text, outline } = kits.get(team) ?? brand;
+      const kick = pose === "kick",
+        pass = pose === "pass",
+        win = pose === "win",
+        carry = win || pose === "carry";
+      const leg = (
+        x,
+        angle,
+      ) => `<g transform="translate(${x} 192) rotate(${angle})">
+        <path fill="${face}" d="M-10 0h20v29h-20z"/>
+        <path fill="${primary}" d="M-12 14h24v29h-24z"/><path stroke="${secondary}" d="M-9 19H9"/><path stroke="${accent}" d="M-9 24H9"/>
+        <path d="M-13 39H9Q32 40 30 51H-13Z"/><path stroke="${cream}" stroke-width="2" d="M6 41l-3 5m10-4-3 5"/><path d="M-8 51v4m12-4v4m17-4v4"/></g>`;
+      const arm = (
+        d,
+        x,
+        y,
+        angle,
+      ) => `<g fill="none"><path d="${d}" stroke-width="22"/><path d="${d}" stroke="${face}" stroke-width="14"/>
+        <g transform="translate(${x} ${y}) rotate(${angle})"><path fill="${face}" stroke-width="3" d="M-4 -6L4 -15Q9 -18 8 -8L19 -11Q25 -11 21 -5Q30 -3 22 2Q26 8 15 9L3 9L-4 6"/><path stroke-width="2" d="M21 -5L12 -3M22 2H13"/></g></g>`;
+      const shirt =
+        "M76 116L45 134L56 155L68 150L64 181H136L132 150L144 155L155 134L124 116Z";
+      return `<svg aria-hidden="true" viewBox="0 0 200 254" data-pose="${pose}"><ellipse cx="100" cy="244" rx="82" ry="7" fill="#1a120845"/><g stroke="${ink}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="${ink}" transform="${right ? "translate(200 0) scale(-1 1)" : ""}">
+        ${leg(81, kick ? 8 : win ? 65 : 36)}${leg(119, kick ? -102 : win ? -37 : -16)}
+        <path fill="${secondary}" d="M65 176H135L145 199L108 205L100 193L91 205L55 199Z"/>
+        ${pass ? "" : win ? arm("M57 140L22 125L19 82", 19, 82, -90) : arm("M57 140L30 154L27 182", 27, 182, 85)}
+        ${carry ? `<path d="M141 140L176 164" stroke-width="22"/><path d="M141 140L176 164" stroke="${face}" stroke-width="14"/>` : arm("M141 140L161 156L176 145", 176, 145, -35)}
+        <path d="${shirt}" stroke="${outline}" stroke-width="10"/><path d="${shirt}" fill="${primary}"/>
+        <path stroke="${accent}" stroke-width="6" d="M53 135L60 148M147 135L140 148M69 174H131"/>
+        <path stroke="${secondary}" stroke-width="5" fill="none" d="M78 126L100 139L122 126M54 132L64 147M146 132L136 147"/>
+        <text transform="${right ? "translate(200 0) scale(-1 1)" : ""}" x="100" y="167" font-size="27" font-weight="1000" text-anchor="middle" stroke="none" fill="${text}">15</text>
  <g transform="rotate(${pose === "win" ? -9 : 4} 100 85)"><path fill="${face}" d="M49 76Q44 25 100 25Q156 25 151 76C173 64 172 103 150 99Q144 128 100 128Q56 128 50 99C28 103 27 64 49 76Z"/><path d="${cuts[a.cut]}" fill="${colors[a.hair]}"/>
  <path d="M73 71l14 3m28 0 14-4" fill="none"/><path d="M83 84v5m38-5v5" stroke-width="7"/>
  ${a.detail === "specs" ? '<g fill="none" stroke-width="3.5"><circle cx="82" cy="86" r="15"/><circle cx="122" cy="86" r="15"/><path d="M97 84h10"/></g>' : a.detail === "tape" ? '<path d="M62 94l14 5m51 0 14-5" stroke="white" stroke-width="7"/>' : ""}
  <path fill="white" d="${pose === "win" ? "M84 102H122Q102 139 84 102Z" : "M92 107Q104 115 116 104Q105 119 92 107Z"}" stroke-width="3"/></g>
- ${ball ? '<g transform="translate(159 152) rotate(-39)"><ellipse rx="32" ry="18" fill="#faf5ec"/><path d="M-30 0Q0 -11 30 0M-7 -8v8m7-9v8m7-7v8" fill="none" stroke-width="3"/></g>' : ""}</g></svg>`;
+ ${carry ? `${oval(155, 153, -32)}${arm("M176 164L150 178", 150, 178, 198)}` : pass ? arm("M57 146L83 176L145 166", 145, 166, -12) : ""}</g></svg>`;
     }
     const groups = {
       skin: [
@@ -535,25 +621,32 @@
     $("theme").onclick = () => dark(!document.body.classList.contains("dark"));
     let scores = [0, 0],
       finished = false;
-    function render(side, delta, old) {
+    let conversionSide;
+    function render(side, delta, old, event) {
       const [l, r] = scores,
         leader = l === r ? -1 : l > r ? 0 : 1,
         names = ["Lou", "Malo"];
       $("score").textContent = `${l} – ${r}`;
+      const kick = event === "conversion" || event === "penalty";
+      $("flight").innerHTML = kick
+        ? `<path d="M100 62Q${side ? 139 : 61} 99 100 191" fill="none" stroke="${cream}" stroke-dasharray="8 6" stroke-width="4"/>${oval(100, 39, side ? 68 : -68)}`
+        : leader < 0
+          ? oval(100, 152, -17)
+          : "";
       document.querySelectorAll(".player").forEach((el, i) => {
         const ahead = leader === i;
-        el.innerHTML = player(
-          i ? rival : me,
-          i,
-          finished
-            ? ahead
-              ? "win"
-              : "salute"
-            : ahead || side === i
-              ? "lead"
-              : "ready",
-          ahead,
-        );
+        const pose = kick
+          ? side === i
+            ? "kick"
+            : "support"
+          : leader < 0
+            ? "pass"
+            : ahead
+              ? finished
+                ? "win"
+                : "carry"
+              : "support";
+        el.innerHTML = player(i ? rival : me, i ? "IRL" : "FRA", i, pose);
         el.classList.remove("pop");
         if (side === i || finished) {
           void el.offsetWidth;
@@ -570,19 +663,27 @@
             : "Coup d’envoi !"
           : `${names[leader]} ${old >= 0 && leader !== old ? "reprend la main !" : "en tête !"}`;
       $("call").innerHTML =
-        `<b>${delta ? names[side] + " +" + delta + " · " : finished ? "Fin du match · " : ""}</b>${title}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)"> France ${l}, Irlande ${r}</span>`;
+        `<b>${delta ? { try: "Essai", conversion: "Transformation", penalty: "Pénalité" }[event] + " · " + names[side] + " +" + delta + " · " : finished ? "Fin du match · " : ""}</b>${title}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)"> France ${l}, Irlande ${r}</span>`;
       $("points").hidden = $("end").hidden = finished;
     }
-    document.querySelectorAll("#points button").forEach(
-      (b, i) =>
-        (b.onclick = () => {
-          const side = i < 2 ? 0 : 1,
-            delta = i % 2 ? 5 : 3,
-            old = scores[0] === scores[1] ? -1 : scores[0] > scores[1] ? 0 : 1;
-          scores[side] += delta;
-          render(side, delta, old);
-        }),
-    );
+    const conversion = document.querySelector('[data-event="conversion"]');
+    document.querySelectorAll("#points button").forEach((button, i) => {
+      button.onclick = () => {
+        const event = button.dataset.event;
+        const side = event === "conversion" ? conversionSide : i % 2;
+        if (finished || side === undefined) return;
+        const delta = { try: 5, penalty: 3, conversion: 2 }[event];
+        const old =
+          scores[0] === scores[1] ? -1 : scores[0] > scores[1] ? 0 : 1;
+        scores[side] += delta;
+        conversionSide = event === "try" ? side : undefined;
+        conversion.hidden = conversionSide === undefined;
+        conversion.textContent = `${side ? "Malo" : "Lou"} · Transformation +2`;
+        render(side, delta, old, event);
+        if (event === "conversion")
+          $("points").firstElementChild.focus({ preventScroll: true });
+      };
+    });
     $("end").onclick = () => {
       finished = true;
       render();
@@ -591,6 +692,8 @@
     $("reset").onclick = () => {
       scores = [0, 0];
       finished = false;
+      conversionSide = undefined;
+      conversion.hidden = true;
       render();
     };
     function switchView(game) {
