@@ -22,3 +22,37 @@
     display: none;
   }
 }
+
+@layer base {
+  body { background-image: url('/art/terrain.svg'); }
+  :focus-visible { outline: 3px solid #9E2A0E; outline-offset: 2px; box-shadow: 0 0 0 2px #FAF5EC; }
+  button:disabled { cursor: not-allowed; opacity: .6; }
+}
+@layer components {
+  .pitch {
+    @apply relative isolate overflow-hidden bg-warm-black text-creme-light px-5 pb-10;
+    padding-top: calc(2rem + env(safe-area-inset-top));
+  }
+  .pitch::before, .pitch::after {
+    content: '';
+    @apply absolute -z-10 rounded-full border-[18px] border-orange-rwc;
+    width: 50%; height: 170%; top: -35%; right: -12%; transform: rotate(32deg);
+  }
+  .pitch::after { right: -20%; border: 3px dashed #00D4BC; }
+  .eyebrow { @apply uppercase text-xs font-bold tracking-widest text-lime-rwc; }
+  .panel { @apply bg-creme-light rounded-3xl border border-creme-mid shadow-md; }
+  .action {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl min-h-12 px-3 py-2 text-sm font-bold bg-warm-black text-creme-light transition duration-200;
+  }
+  .action:enabled:active, button.panel:active { transform: scale(.98); }
+  @media (hover:hover) {
+    .action:enabled:hover, button.panel:hover { @apply -translate-y-0.5 shadow-lg; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
