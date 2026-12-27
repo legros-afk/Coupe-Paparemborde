@@ -1,4 +1,6 @@
 import test from 'node:test'
+import { readFileSync, readdirSync } from 'node:fs'
+
 import assert from 'node:assert/strict'
 import { RWC2027_FIXTURES } from '../src/data/rwc2027fixtures.js'
 import { PAR_CODE } from '../src/data/countries.js'
@@ -54,4 +56,28 @@ test('reference records are separate from permission to show a crest', () => {
   const slugs = entries.map(t => t.crest.referenceSlug).filter(Boolean)
   assert.equal(new Set(slugs).size, 21)
   assert.deepEqual(entries.filter(t => t.crest.status !== 'private-prototype'), gaps)
+  for (const { crest } of gaps) assert.equal(crest.status, 'placeholder')
+})
+
+test('private prototype has exactly 21 credited, self-contained local images', () => {
+  const dir = new URL('../prototype/union-logos/', import.meta.url)
+  const credits = readFileSync(new URL('ATTRIBUTION.md', dir), 'utf8')
+  const files = readdirSync(dir).filter(file => file !== 'ATTRIBUTION.md')
+  const local = Object.values(teams).filter(t => t.crest.status === 'private-prototype')
+  assert.equal(local.length, 21)
+  assert.deepEqual(files.map(file => `union-logos/${file}`).sort(), local.map(t => t.crest.path).sort())
+  for (const { crest } of local) {
+    const file = crest.path.split('/')[1]
+    assert.ok(credits.includes(`[${file}](https://www.footylogos.com/logos/${crest.referenceSlug}-rugby)`))
+    const data = readFileSync(new URL(file, dir))
+    if (file.endsWith('.png')) {
+      assert.equal(data.subarray(0, 16).toString('hex'), '89504e470d0a1a0a0000000d49484452')
+      assert.ok(data.readUInt32BE(16) && data.readUInt32BE(20) && data.includes('IDAT'))
+      assert.equal(data.subarray(-8, -4).toString(), 'IEND')
+    } else {
+      const svg = data.toString()
+      assert.match(svg, /<svg\b[^>]*>[\s\S]+<\/svg>/i)
+      assert.doesNotMatch(svg, /<(script|foreignObject)\b|\son\w+\s*=|@import|url\(\s*[^#]|(?:href|src)\s*=\s*["'][^#]|<!ENTITY/i)
+    }
+  }
 })
