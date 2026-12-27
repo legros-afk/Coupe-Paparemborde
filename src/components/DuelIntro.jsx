@@ -30,26 +30,29 @@ function Player({ user, code, away }) {
   )
 }
 
-export default function DuelIntro({ match, home, away, won, onFinish }) {
+export default function DuelIntro({ match, home, away, won, onFinish, onDismiss }) {
   const homeWon = match.homeScore > match.awayScore
   const phase = PHASES[match.phase]
   const dialog = useRef(null)
-  const finish = useRef(onFinish)
-  useEffect(() => { finish.current = onFinish }, [onFinish])
 
   useEffect(() => {
     const node = dialog.current
     node.showModal()
-    const timer = setTimeout(() => node.close(), 2200)
-    node.onclose = () => finish.current()
-    return () => {
-      clearTimeout(timer)
-      node.onclose = null
-    }
+    return () => node.close()
   }, [])
 
+  function dismiss() {
+    onDismiss()
+  }
+
+  function finish() {
+    onFinish()
+  }
+
   return (
-    <dialog ref={dialog} aria-label="Duel familial" className="arena rounded-3xl backdrop:bg-warm-black/70">
+    <dialog ref={dialog} aria-label="Duel familial"
+      onCancel={event => { event.preventDefault(); dismiss() }}
+      className="arena rounded-3xl backdrop:bg-warm-black/70">
       <p className="eyebrow py-5">Duel familial</p>
       {won ? (
         <div className="px-4">
@@ -66,9 +69,16 @@ export default function DuelIntro({ match, home, away, won, onFinish }) {
         <Player user={away} code={match.awayTeamCode} away />
       </div>
       )}
-      <form method="dialog" className="py-5">
-        <button className="min-h-11 px-5 rounded-full font-bold border border-creme-light">Passer au chat →</button>
-      </form>
+      <div className="flex flex-wrap justify-center gap-2 px-4 py-5">
+        <button type="button" onClick={dismiss}
+          className="min-h-11 px-5 rounded-full font-bold border border-creme-light">
+          Fermer
+        </button>
+        <button type="button" onClick={finish}
+          className="min-h-11 px-5 rounded-full font-bold bg-orange-rwc text-white">
+          Ouvrir le chat →
+        </button>
+      </div>
     </dialog>
   )
 }

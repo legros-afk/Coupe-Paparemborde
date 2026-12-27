@@ -27,7 +27,6 @@ function Team({ code, owner }) {
 
 export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
   const [intro, setIntro] = useState(null)
-  if (intro) return <DuelIntro {...intro} />
 
   function openChat() {
     const won = match.statut === 'TERMINE' && Number.isFinite(match.homeScore) &&
@@ -46,31 +45,34 @@ export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
   const scored = ['TERMINE', 'EN_COURS'].includes(match.statut)
 
   return (
-    <Card type={clickable ? 'button' : undefined} onClick={clickable ? openChat : undefined}
-      className={`panel w-full p-4 text-center transition duration-200 ${isDuel ? 'border-orange-rwc' : ''}`}>
-      <span className="flex items-center justify-between gap-1 mb-3 text-xs font-semibold">
-        <span className="flex gap-2 items-center text-left">
-          <span aria-hidden="true" className={`w-2 h-4 skew-x-[-15deg] shrink-0 ${phase.color}`} />
-          {phase.label}{match.groupe ? ` · Gr. ${match.groupe}` : ''}
-        </span>
-        <StatutBadge statut={match.statut} />
-      </span>
-      <span className="grid grid-cols-[1fr_auto_1fr] gap-2">
-        <Team code={match.homeTeamCode} owner={homeUser} />
-        <span className="flex flex-col items-center justify-center gap-2">
-          <span className={`rounded-xl px-3 py-1 font-black tabular-nums bg-warm-black ${scored ? 'text-creme-light text-xl' : 'italic text-lime-rwc'}`}>
-            {scored ? `${match.homeScore ?? '–'} : ${match.awayScore ?? '–'}` : 'VS'}
+    <>
+      <Card type={clickable ? 'button' : undefined} onClick={clickable ? openChat : undefined}
+        className={`panel w-full p-4 text-center transition duration-200 ${isDuel ? 'border-orange-rwc' : ''}`}>
+        <span className="flex items-center justify-between gap-1 mb-3 text-xs font-semibold">
+          <span className="flex gap-2 items-center text-left">
+            <span aria-hidden="true" className={`w-2 h-4 skew-x-[-15deg] shrink-0 ${phase.color}`} />
+            {phase.label}{match.groupe ? ` · Gr. ${match.groupe}` : ''}
           </span>
-          <span className="text-xs font-semibold max-w-24">{formatDate(match.dateTimestamp)}</span>
+          <StatutBadge statut={match.statut} />
         </span>
-        <Team code={match.awayTeamCode} owner={awayUser} />
-      </span>
-      {match.stade && <span className="block mt-3 text-xs">{match.stade}{match.ville ? `, ${match.ville}` : ''}</span>}
-      {isDuel && (
-        <span className="block border-t border-dashed border-creme-mid mt-3 pt-3 text-xs font-bold text-orange-dark">
-          <DuelIcon /> Duel familial {clickable && '· Ouvrir le chat →'}
+        <span className="grid grid-cols-[1fr_auto_1fr] gap-2">
+          <Team code={match.homeTeamCode} owner={homeUser} />
+          <span className="flex flex-col items-center justify-center gap-2">
+            <span className={`rounded-xl px-3 py-1 font-black tabular-nums bg-warm-black ${scored ? 'text-creme-light text-xl' : 'italic text-lime-rwc'}`}>
+              {scored ? `${match.homeScore ?? '–'} : ${match.awayScore ?? '–'}` : 'VS'}
+            </span>
+            <span className="text-xs font-semibold max-w-24">{formatDate(match.dateTimestamp)}</span>
+          </span>
+          <Team code={match.awayTeamCode} owner={awayUser} />
         </span>
-      )}
-    </Card>
+        {match.stade && <span className="block mt-3 text-xs">{match.stade}{match.ville ? `, ${match.ville}` : ''}</span>}
+        {isDuel && (
+          <span className="block border-t border-dashed border-creme-mid mt-3 pt-3 text-xs font-bold text-orange-dark">
+            <DuelIcon /> Duel familial {clickable && '· Ouvrir le chat →'}
+          </span>
+        )}
+      </Card>
+      {intro && <DuelIntro {...intro} onDismiss={() => setIntro(null)} />}
+    </>
   )
 }
