@@ -2,7 +2,9 @@
 
 **Make the family the headline.** A match should read as « Lou reprend la main ! » before it reads as another fixture. Give each person a little sticker of themselves that steps off the team sheet and onto the pitch. Keep the same face even when their assigned country changes.
 
-Draw like a screen-printed rugby programme: big heads, tiny cleats, padded fists, one heavy espresso contour. Split the pitch diagonally in orange and turquoise, cut a lime lightning bolt through the middle. Reserve cream for the sticker edges and giant score. Punch up the typography, never punch a relative. No damage bars, injuries or humiliation. A flag belongs beside the country name, never painted on a face.
+Draw like a screen-printed rugby programme: big heads, studded boots, striped socks, strong espresso contours. Keep orange and turquoise on the paper, lime for highlights and cream for sticker edges and the score. Frame a single panelled oval ball with H posts and chalk lines. Flags sit beside country names, never on faces.
+
+Dress Lou in France blue with white and red, Malo in Ireland green with white and orange. Resolve `{primary, secondary, accent, text, outline}` by team ID, never from the avatar. Use a brand fallback for unknown teams. Choose contrasting lettering and a double edge (ink and cream) for white through black kits. Names and scores have their own high-contrast surfaces in either theme; always show names and countries.
 
 ## One dressing-room decision at a time
 
@@ -10,9 +12,9 @@ At registration, show a complete player immediately. Tap a skin swatch, haircut,
 
 ## Choreography, not a second scoring system
 
-- Kick-off: gloves up, eye contact, ball between them. Lock both sides in place through the match.
-- A score lifts the scorer’s glove and pops a points sticker on their side. The leader holds the ball; a chaser scoring without taking the lead still gets the pop. A tie restores symmetry. On a lead swap, pass the ball across the split and call out the new leader by name.
-- Full time only: both arms up for the winner, opponent salutes. Draw: both salute. Keep the actual score visible. Never infer a try from a batch of points; use event labels only with verified events. Initial load, corrections and reconnects settle directly to the current pose, no replay.
+- Keep each player on their side. At level scores, show a lateral pass with open hands. The leader carries the ball as a visual cue for the lead, not live possession. Credit either scorer in text, even when still behind.
+- Only a verified event label may trigger a try celebration or a conversion or penalty kick towards the posts. Never infer any of these from a generic score change, even a single increment. The demo can stage fictional events; production must work without them.
+- Full time: winner takes a lap with the ball, both players smiling. Draw: shared pass. Keep the score visible. Initial load, corrections and reconnects settle directly to the current pose, no replay.
 - One 300 ms spring per update, no camera shake, looping, flashing or autoplay sound. Reduced motion swaps poses instantly. Announce the score and result once in a polite live region; keep names, country and numbers as text, art decorative. Keyboard focus, 44 px targets, labelled choices and selected outlines in both themes. No colour-only status. Let people dismiss the scene without missing a score.
 
 ## Proposed contract · not enabled
