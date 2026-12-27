@@ -26,9 +26,20 @@ globalThis.RugbyTeams = (() => {
     URU: 'uruguay',
     WAL: 'wales',
   }
-  function team(code, name, flag, initials, primary, secondary, accent, text, outline, status = 'placeholder') {
+  // Explicit local inventory, independent of catalogue and release permissions.
+  const privateFormats = {
+    ARG: 'svg', AUS: 'svg', CAN: 'svg', CHI: 'png', ENG: 'svg', FIJ: 'svg', FRA: 'svg',
+    GEO: 'svg', HKG: 'svg', IRE: 'svg', ITA: 'svg', JAP: 'svg', NZL: 'svg', ROM: 'png',
+    SCO: 'svg', RSA: 'svg', ESP: 'svg', TON: 'png', USA: 'png', URU: 'png', WAL: 'svg',
+  }
+  function team(code, name, flag, initials, primary, secondary, accent, text, outline) {
+    const format = privateFormats[code]
     return { code, name, flag, initials, kit: { primary, secondary, accent, text, outline },
-      crest: { status, referenceSlug: referenceSlugs[code] ?? null, path: `union-logos/${code}.svg` } }
+      crest: {
+        status: format ? 'private-prototype' : 'placeholder',
+        referenceSlug: referenceSlugs[code] ?? null,
+        path: format ? `union-logos/${code}.${format}` : null,
+      } }
   }
   const entries = [
     team('AUS', 'Australie', '🇦🇺', 'RA', '#ffc32b', '#00563b', '#ffffff', ink, ink),
@@ -60,7 +71,7 @@ globalThis.RugbyTeams = (() => {
   const brand = team('XV', 'Le XV', '🏉', 'XV', '#ff6b45', cream, '#00b4a0', ink, ink)
   function resolve(code) {
     const t = teams[code]
-    return t?.name && t.flag && t.initials && t.crest?.path && t.crest.status &&
+    return t?.name && t.flag && t.initials && t.crest?.status &&
       Object.keys(brand.kit).every(key => /^#[0-9a-f]{6}$/i.test(t.kit?.[key])) ? t : brand
   }
   return { teams, resolve }

@@ -346,7 +346,8 @@
     }
     .slot b { background: #faf5ec; border: 2px dashed; padding: 4px; border-radius: 6px; font-size: 15px; }
     .slot small { display: block; font-size: 10px; letter-spacing: 0; }
-    .slot img { width: 48px; height: 48px; object-fit: contain; }
+    .slot img { width: 48px; height: 48px; object-fit: contain; background: white; border-radius: 6px; padding: 3px; }
+    .slot img.reversed { background: #13294b; }
     @media (max-width: 640px) {
       header {
         padding: 10px 0;
@@ -436,6 +437,7 @@
         </div>
         <div id="catalog" role="group" aria-label="Maillots"></div>
         <p>Maillot · contraste secondaire · détail · numéro · contour</p>
+        <p>Emblèmes : <a href="union-logos/ATTRIBUTION.md">FootyLogos.com</a> · prototype familial privé</p>
       </details>
       <div class="panel">
         <div class="field">
@@ -532,9 +534,11 @@
       const slot = el.firstChild;
       slot.innerHTML = `<b>${t.initials}<small>Provisoire</small></b>
         <span aria-hidden="true">${flags[t.code] ?? t.flag}</span>`;
-      if (t.crest.status !== "approved" || t.crest.path !== `union-logos/${t.code}.svg`) return;
+      if (t.crest.status !== "private-prototype" ||
+          !["svg", "png"].some(ext => t.crest.path === `union-logos/${t.code}.${ext}`)) return;
       const img = new Image();
       img.alt = `Emblème · ${t.name}`;
+      if (["GEO", "SCO"].includes(t.code)) img.className = "reversed";
       img.onload = () => slot.replaceChildren(img);
       img.src = t.crest.path;
     }

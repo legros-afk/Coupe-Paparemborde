@@ -16,17 +16,13 @@ Use ink on white and white on black, with a contrasting perimeter and ink keylin
 
 Score snapshots alone drive only generic lead, tie, points and final states. Never infer a try, conversion or penalty from a delta. Event-specific art requires a verified, matching, previously unseen event ID, side and explicit type. Do not assume that feed exists. Skip animation on initial load, correction or reconnect. The local buttons stage fictional labels only.
 
-## Union crest clearance · default deny
+## Union crests · private family prototype only
 
-1. Flo or the rights holder must supply the original web-ready file and written permission. Flo must verify the rights holder, permitted web/PWA distribution and caching, geography, expiry, attribution and modification terms. Record these, the source, approval date and proof reference per code in the release asset register; display required credits verbatim before enabling. A public image URL is not clearance. Never fetch, trace or imitate a logo.
-2. After clearance, the maintainer reviews a self-contained transparent SVG, 256 × 256 artboard (`viewBox="0 0 256 256"`), original proportions and mandated clear space, no scripts, external references or embedded fonts. Request a compliant export rather than altering protected art. Store as `prototype/union-logos/{CODE}.svg` (uppercase fixture code, e.g. `IRE.svg`), displayed at 48 × 48 CSS px with contain sizing. Check both themes.
-3. Only then set the final `team(...)` argument to `'approved'` for that code. The slot replaces initials and flag only after successful local image load. Missing, broken, unapproved or revoked: retain or restore `'placeholder'`, remove revoked files and clear caches. Test a missing file and a cleared file separately. No assets supplied yet. The demo retains inline French and Irish flags and uses country emoji elsewhere; Windows may render regional letters instead. Keep the country name visible and use locally cleared flag assets for cross-platform release.
+Flo authorised local family preview of the 21 [credited FootyLogos.com files](prototype/union-logos/ATTRIBUTION.md), not public or commercial use. This is not rights clearance. Keep these assets out of production. Any deployment requires separate explicit approval, rights-holder review and documented permissions covering distribution, caching, geography, expiry, attribution and modification.
 
-### Reference inventory only · FootyLogos.com
+`privateFormats` lists the exact local SVG or PNG files. Catalogue slugs alone never enable images. The match replaces the provisional initials and flag only after successful local loading. POR, SAM and ZIM have no record; missing or broken files use the same fallback. Windows may show regional letters instead of flag emoji. Keep the French name visible.
 
-Flo supplied the [2027 collection](https://www.footylogos.com/competition/rugby-world-cup-2027). The catalogue review found 21 records for 24 fixture teams. Portugal (POR), Samoa (SAM) and Zimbabwe (ZIM) are absent and their individual pages returned “Not found”. `crest.referenceSlug` is null for these gaps. The other slugs identify **records, not images**; the renderer never requests them.
-
-[Usage terms](https://www.footylogos.com/logo-usage-right): a listing or download grants no trademark, copyright or other permission. Owners retain rights. Identification/editorial treatment may differ from commercial use under applicable law; confirm lawfulness for the intended use. Credit **FootyLogos.com** and link the relevant record where practical if referenced; credit is not permission. Flo’s decision on private reference use is pending. All 24 remain provisional. Any later authorised private use must be local and credited; deployment needs separate approval and clearance.
+### Reference records · FootyLogos.com
 
 | Code | FootyLogos.com record |
 | --- | --- |

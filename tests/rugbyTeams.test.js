@@ -15,8 +15,8 @@ test('kits match exactly the 24 fixture codes and local country labels', () => {
     assert.equal(t.code, code)
     assert.equal(t.name, PAR_CODE[code].nom)
     assert.equal(t.flag, PAR_CODE[code].drapeau)
-    assert.equal(t.crest.path, `union-logos/${code}.svg`)
-    assert.ok(['placeholder', 'approved'].includes(t.crest.status))
+    if (t.crest.status === 'placeholder') assert.equal(t.crest.path, null)
+    else assert.match(t.crest.path, new RegExp(`^union-logos/${code}[.](svg|png)$`))
   }
 })
 
@@ -53,5 +53,5 @@ test('reference records are separate from permission to show a crest', () => {
   assert.deepEqual(gaps.map(t => t.code).sort(), ['POR', 'SAM', 'ZIM'])
   const slugs = entries.map(t => t.crest.referenceSlug).filter(Boolean)
   assert.equal(new Set(slugs).size, 21)
-  for (const t of entries) assert.equal(t.crest.status, 'placeholder')
+  assert.deepEqual(entries.filter(t => t.crest.status !== 'private-prototype'), gaps)
 })
