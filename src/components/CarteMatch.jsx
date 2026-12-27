@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import DuelIntro, { claimIntro } from './DuelIntro'
 import StatutBadge from './StatutBadge'
 import Flag from './Flag'
 import DuelIcon from './DuelIcon'
@@ -24,6 +26,17 @@ function Team({ code, owner }) {
 }
 
 export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
+  const [showIntro, setShowIntro] = useState(false)
+  if (showIntro) return <DuelIntro match={match} home={homeUser} away={awayUser} onFinish={onClick} />
+
+  function openChat() {
+    if (homeUser && awayUser && homeUser.uid !== awayUser.uid && claimIntro(match.id)) {
+      setShowIntro(true)
+    } else {
+      onClick()
+    }
+  }
+
   const isDuel = homeUser != null || awayUser != null
   const phase = PHASES[match.phase] ?? PHASES.PHASE_DE_POULES
   const clickable = !!onClick && isDuel
@@ -31,7 +44,7 @@ export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
   const scored = ['TERMINE', 'EN_COURS'].includes(match.statut)
 
   return (
-    <Card type={clickable ? 'button' : undefined} onClick={clickable ? onClick : undefined}
+    <Card type={clickable ? 'button' : undefined} onClick={clickable ? openChat : undefined}
       className={`panel w-full p-4 text-center transition duration-200 ${isDuel ? 'border-orange-rwc' : ''}`}>
       <span className="flex items-center justify-between gap-1 mb-3 text-xs font-semibold">
         <span className="flex gap-2 items-center text-left">

@@ -76,6 +76,33 @@
 [data-theme="dark"] .action:not([class*="bg-"]) { background-color: #c03816; }
 [data-theme="dark"] :focus-visible { outline-color: #00d4bc; box-shadow: 0 0 0 2px #201c19; }
 
+.arena {
+  width: min(94vw, 32rem);
+  text-align: center;
+  color: #faf5ec;
+  overflow-x: hidden;
+  background: url('/art/terrain.svg'), linear-gradient(105deg, #82230d 0 47%, #1a1208 47% 53%, #00594f 53%);
+}
+.fighter {
+  --entry: -140%;
+  @apply min-w-0 flex flex-col items-center gap-2;
+  animation: challenge .42s cubic-bezier(.17,.85,.32,1.16) both;
+}
+.challenger { --entry: 140%; }
+.impact {
+  @apply absolute inset-0 m-auto grid place-items-center font-black italic text-4xl text-warm-black bg-lime-rwc;
+  width: 5rem;
+  height: 5.5rem;
+  clip-path: polygon(0 23%, 28% 27%, 36% 0, 55% 20%, 92% 4%, 82% 36%, 100% 44%, 84% 60%, 95% 82%, 65% 77%, 51% 100%, 41% 74%, 8% 92%, 18% 60%, 0 51%, 12% 42%);
+  animation: impact .32s .35s both;
+}
+@keyframes challenge { from { transform: translateX(var(--entry)); } }
+@keyframes impact {
+  from { opacity: 0; transform: rotate(-18deg) scale(3); }
+  70% { transform: scale(.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 @keyframes reveal {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
