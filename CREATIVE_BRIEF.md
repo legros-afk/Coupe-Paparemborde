@@ -2,9 +2,17 @@
 
 **Make the family the headline.** A match should read as « Lou reprend la main ! » before it reads as another fixture. Give each person a little sticker of themselves that steps off the team sheet and onto the pitch. Keep the same face even when their assigned country changes.
 
-Draw like a screen-printed rugby programme: big heads, studded boots, striped socks, strong espresso contours. Keep orange and turquoise on the paper, lime for highlights and cream for sticker edges and the score. Frame a single panelled oval ball with H posts and chalk lines. Flags sit beside country names, never on faces.
+Draw like a screen-printed rugby programme: big heads, studded boots, striped socks, strong espresso contours. Keep orange and turquoise on the paper, lime for highlights and cream for sticker edges and the score. Frame a single panelled oval ball with H posts and chalk lines. Reserve the space beside the country name for an approved union crest, never on a face. Until cleared, show dashed union initials marked **Provisoire** and the country flag. Initials are plain text, not a reproduction or an official mark.
 
-Dress Lou in France blue with white and red, Malo in Ireland green with white and orange. Resolve `{primary, secondary, accent, text, outline}` by team ID, never from the avatar. Use a brand fallback for unknown teams. Choose contrasting lettering and a double edge (ink and cream) for white through black kits. Names and scores have their own high-contrast surfaces in either theme; always show names and countries.
+Dress Lou in France blue with white and red, Malo in Ireland green with white and orange. Resolve `{primary, secondary, accent, text, outline}` by team ID, never from the avatar. Use a brand fallback for unknown teams. Choose contrasting lettering and an ink keyline and a contrasting perimeter for white through black kits. Names and scores have their own high-contrast surfaces in either theme; always show names and countries.
+
+## All six pools · kit review
+
+The starting pair is a default, not a limit. **Changer de maillot** lets the reviewer select Lou or Malo and any of the 24 fixture teams. Read each strip left to right: shirt, secondary, accent, numeral, perimeter. Identical colours never replace names: compare Canada and Wales in red or Scotland and the USA in navy.
+
+Sources: the local fixture file determines membership; `countries.js` supplies French names and flags. Colour choices are illustrative home rugby strips, not sampled artwork, licensed colour standards or confirmed 2027 designs. France and Ireland retain the original demo palette. Ink numbers distinguish England and Fiji whites, Australian gold, Romanian yellow and Argentina/Uruguay sky blues; New Zealand black uses white numbers and a cream edge. Stripes are reduced to secondary panels, notably Argentina and Japan.
+
+Flo: check the proposed white Zimbabwe, navy Hong Kong and USA, and burgundy Georgia against the intended home editions; confirm gold versus yellow and the red-shirt trims before release. Review initials too (Chile and Spain both use FER here; always retain the country name). No crest has been cleared for any team.
 
 ## One dressing-room decision at a time
 
