@@ -30,7 +30,7 @@ export default function DrawCeremony({ users, onCancel, onConfirm }) {
   const extra = codes.length - each * users.length
   const changed = draw && (draw.assignments.length !== users.length ||
     draw.assignments.some(a => !members.has(a.uid)))
-  const reviewing = draw && count === draw.assignments.length
+  const reviewing = draw && count > draw.assignments.length
 
   useEffect(() => {
     const node = dialog.current
@@ -41,7 +41,7 @@ export default function DrawCeremony({ users, onCancel, onConfirm }) {
   useEffect(() => {
     if (!draw || reviewing) return
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const timer = setTimeout(() => setCount(motion.matches ? draw.assignments.length : count + 1),
+    const timer = setTimeout(() => setCount(motion.matches ? draw.assignments.length + 1 : count + 1),
       motion.matches ? 0 : 1500)
     return () => clearTimeout(timer)
   }, [draw, count, reviewing])
@@ -79,7 +79,7 @@ export default function DrawCeremony({ users, onCancel, onConfirm }) {
           <p className="eyebrow">{!draw ? 'Sélection' : reviewing ? 'Récapitulatif' : `Révélation · ${count}/${draw.assignments.length}`}</p>
           <h2 id="draw-title" className="text-2xl font-black">Tirage au sort</h2>
         </header>
-        <div key={count} className="overflow-y-auto p-4" tabIndex={0}>
+        <div key={count} className="overflow-y-auto p-4" tabIndex={0} aria-label="Pays du tirage" role="region">
           {!draw ? (
             <>
               <p className="mb-3 text-sm">Décochez les pays à exclure. Le tirage restera privé jusqu’à votre confirmation.</p>
@@ -134,7 +134,7 @@ export default function DrawCeremony({ users, onCancel, onConfirm }) {
               {saving ? 'Enregistrement…' : 'Confirmer et remplacer les attributions'}
             </button>
           ) : (
-            <button key="skip" className="action w-full" onClick={() => setCount(draw.assignments.length)}>Tout révéler</button>
+            <button key="skip" className="action w-full" onClick={() => setCount(draw.assignments.length + 1)}>Tout révéler</button>
           )}
           <button className="w-full min-h-11 font-semibold mt-1" disabled={saving} onClick={onCancel}>Annuler</button>
         </footer>
