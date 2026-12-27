@@ -72,8 +72,8 @@ export function applyMatchFrame(previous, frame) {
   const fields = data.event ?? data.changes ?? data
   const snapshot = frame.type === 'snapshot'
   const event = data.event ?? data
-  const id = event.id ?? data.matchId ?? frame.matchId ?? previous?.id
-  const ts = number(frame.changeTs ?? data.changeTs ?? event.changes?.changeTimestamp)
+  const id = event.id ?? data.eventId ?? data.matchId ?? frame.eventId ?? frame.matchId ?? previous?.id
+  const ts = number(frame.changeTs ?? data.changeTs ?? fields['changes.changeTimestamp'] ?? event.changes?.changeTimestamp)
   if (previous && (String(previous.id) !== String(id) ||
       (previous.changeTs != null && (ts == null || ts < previous.changeTs)))) return previous
   if (snapshot) return { ...event, id, changeTs: ts }

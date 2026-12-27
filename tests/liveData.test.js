@@ -36,6 +36,8 @@ test('36 real pool matches cover all 24 app codes', () => {
   assert.deepEqual(new Set(matches.flatMap(m => [m.homeTeamCode, m.awayTeamCode])),
     new Set(fixtures.flatMap(m => [m.homeTeamCode, m.awayTeamCode])))
   assert.ok(matches.every(m => m.statut === 'PLANIFIE'))
+  const unmatched = matches.filter(m => !reconcileMatch(m, fixtures))
+  assert.deepEqual(unmatched.map(m => m.providerId), ['16248078']) // NZL–AUS reversed in app
   const m = matches[0]
   assert.equal(m.dateTimestamp, pack.pool[0].startTimestamp * 1000)
   const f = { ...m, providerId: undefined }
@@ -50,6 +52,9 @@ test('replace snapshots, patch absolute fields, reject stale frames', () => {
   const first = applyMatchFrame(null, { type: 'snapshot', data: pack.detail.data })
   const changeTs = first.changeTs + 1
   const update = applyMatchFrame(first, { changeTs, data: { 'homeScore.current': 29, 'status.type': 'finished' } })
+  const data = { eventId: first.id, 'changes.changeTimestamp': changeTs, 'homeScore.current': 29 }
+  assert.equal(applyMatchFrame(first, { data }).homeScore.current, 29)
+  assert.equal(applyMatchFrame(first, { data: { ...data, eventId: pack.pool[0].id } }), first)
   assert.equal(first.homeScore.current, 31)
   assert.equal(update.homeScore.current, 29)
   assert.equal(update.awayScore.current, 6)
