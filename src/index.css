@@ -49,6 +49,12 @@
     .action:enabled:hover, button.panel:hover { @apply -translate-y-0.5 shadow-lg; }
   }
 }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.draw-entry { animation: reveal 200ms ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
