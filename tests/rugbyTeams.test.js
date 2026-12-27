@@ -8,8 +8,8 @@ import '../src/data/rugbyTeams.js'
 
 const { teams, resolve } = globalThis.RugbyTeams
 
-test('kits match exactly the 24 fixture codes and local country labels', () => {
-  const codes = new Set(RWC2027_FIXTURES.flatMap(f => [f.homeTeamCode, f.awayTeamCode]))
+test('kits match exactly the 24 real fixture codes and local country labels', () => {
+  const codes = new Set(RWC2027_FIXTURES.flatMap(f => [f.homeTeamCode, f.awayTeamCode]).filter(code => PAR_CODE[code]))
   assert.equal(codes.size, 24)
   assert.deepEqual(new Set(Object.keys(teams)), codes)
   for (const code of codes) {

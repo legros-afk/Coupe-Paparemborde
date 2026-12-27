@@ -1,3 +1,5 @@
+import { PLACEHOLDER_NAMES } from './placeholders.js'
+
 // cc = code flagcdn.com (images de drapeaux — les emoji drapeaux ne s'affichent
 // pas sous Windows, on ne les garde que pour les contextes texte : <option>, toasts)
 export const PAYS = [
@@ -31,4 +33,4 @@ export const PAYS = [
 export const PAR_CODE = Object.fromEntries(PAYS.map(p => [p.code, p]))
 
 export function drapeau(code) { return PAR_CODE[code]?.drapeau ?? '🏉' }
-export function nom(code)     { return PAR_CODE[code]?.nom ?? code }
+export function nom(code)     { return PAR_CODE[code]?.nom ?? PLACEHOLDER_NAMES[code] ?? code }

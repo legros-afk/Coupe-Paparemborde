@@ -12,6 +12,7 @@ import ChatPage      from './pages/ChatPage'
 import ProfilePage   from './pages/ProfilePage'
 import AdminPage     from './pages/AdminPage'
 import LoadingSpinner from './components/LoadingSpinner'
+import SourceAttribution from './components/SourceAttribution'
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
@@ -35,6 +36,7 @@ function AppLayout({ children }) {
   return (
     <div className="max-w-lg mx-auto min-h-screen relative">
       {children}
+      <SourceAttribution />
       <NavBar />
     </div>
   )

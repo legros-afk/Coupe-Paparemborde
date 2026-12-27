@@ -1,12 +1,24 @@
 import { useState } from 'react'
-import { PAR_CODE } from '../data/countries'
+import { PAR_CODE, nom } from '../data/countries'
+import { isPlaceholderCode } from '../data/placeholders'
 import { LOGO_CODES, logoUrl } from '../data/logos'
 
 // Emblème d'un pays. Chaîne de repli : logo local (si fourni dans public/logos
 // et listé dans data/logos.js) → drapeau flagcdn (les emoji drapeaux ne
 // s'affichent pas sous Windows) → emoji en dernier recours.
 export default function Flag({ code, width = 24, className = '' }) {
+  const [stage, setStage] = useState(0)
   const pays = PAR_CODE[code]
+
+  if (isPlaceholderCode(code)) {
+    return (
+      <span role="img" aria-label={nom(code)} title={nom(code)}
+        className={`inline-flex items-center justify-center border-2 border-dashed border-warm-gray text-warm-gray font-black ${className}`}
+        style={{ width, height: width, borderRadius: 8, fontSize: Math.round(width * 0.45) }}>
+        ?
+      </span>
+    )
+  }
 
   const sources = []
   if (pays && LOGO_CODES.has(code)) {
@@ -22,7 +34,6 @@ export default function Flag({ code, width = 24, className = '' }) {
     })
   }
 
-  const [stage, setStage] = useState(0)
   const current = sources[stage]
 
   if (!current) {

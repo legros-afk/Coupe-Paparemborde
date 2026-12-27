@@ -11,7 +11,7 @@ import { useMatches } from '../hooks/useMatches'
 import { COLLECTION_USERS, COLLECTION_MATCHES, COLLECTION_CONFIG, PHASES } from '../constants'
 import { PAYS, nom } from '../data/countries'
 import { RWC2027_FIXTURES } from '../data/rwc2027fixtures'
-import { buildMatch, matchKey, matchDocId } from '../utils/buildMatch'
+import { buildMatch, planFixtureImport } from '../utils/buildMatch'
 import { buildCodeToUser, computeStandings, userCountries } from '../utils/standings'
 import PhotoProfil from '../components/PhotoProfil'
 import Flag from '../components/Flag'
@@ -266,21 +266,20 @@ function OngletMatchs() {
   async function chargerRwc2027() {
     setSaving(true)
     try {
-      // Idempotent : les matchs déjà présents (même affiche, même phase) sont ignorés
-      const existing = new Set(matches.map(matchKey))
+      const operations = planFixtureImport(matches, RWC2027_FIXTURES)
       const batch = writeBatch(db)
       let added = 0
-      for (const f of RWC2027_FIXTURES) {
-        const m = buildMatch(f)
-        if (existing.has(matchKey(m))) continue
-        batch.set(doc(db, COLLECTION_MATCHES, matchDocId(m)), m)
-        existing.add(matchKey(m))
-        added++
+      let updated = 0
+      let unchanged = 0
+      for (const operation of operations) {
+        if (!operation.changed) { unchanged++; continue }
+        batch.set(doc(db, COLLECTION_MATCHES, operation.id), operation.data)
+        if (operation.isNew) added++
+        else updated++
       }
-      if (added === 0) { showToast('Tous les matchs RWC 2027 sont déjà importés'); return }
+      if (added + updated === 0) { showToast('Calendrier RWC 2027 déjà à jour (52 matchs)'); return }
       await batch.commit()
-      const skipped = RWC2027_FIXTURES.length - added
-      showToast(`${added} match(s) importé(s)${skipped ? `, ${skipped} déjà présent(s)` : ''} !`)
+      showToast(`${added} ajouté(s), ${updated} mis à jour, ${unchanged} inchangé(s)`)
     } catch (err) { showToast('Erreur : ' + err.message) }
     finally { setSaving(false) }
   }
@@ -308,19 +307,20 @@ function OngletMatchs() {
         catch (err) { throw new Error(`match ${i + 1} : ${err.message}`) }
       })
 
-      const existing = new Set(matches.map(matchKey))
+      const operations = planFixtureImport(matches, docs)
       const batch = writeBatch(db)
       let added = 0
-      for (const m of docs) {
-        if (existing.has(matchKey(m))) continue
-        batch.set(doc(db, COLLECTION_MATCHES, matchDocId(m)), m)
-        existing.add(matchKey(m))
-        added++
+      let updated = 0
+      let unchanged = 0
+      for (const operation of operations) {
+        if (!operation.changed) { unchanged++; continue }
+        batch.set(doc(db, COLLECTION_MATCHES, operation.id), operation.data)
+        if (operation.isNew) added++
+        else updated++
       }
-      if (added === 0) { showToast('Tous ces matchs sont déjà présents'); return }
+      if (added + updated === 0) { showToast('Tous ces matchs sont déjà à jour'); return }
       await batch.commit()
-      const skipped = docs.length - added
-      showToast(`${added} match(s) importé(s)${skipped ? `, ${skipped} déjà présent(s)` : ''} !`)
+      showToast(`${added} ajouté(s), ${updated} mis à jour, ${unchanged} inchangé(s)`)
       setShowJson(false); setJsonText('')
     } catch (err) { showToast('Erreur : ' + err.message) }
     finally { setSaving(false) }
