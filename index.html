@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#E8401C" />
+    <script>
+      // Apply before first paint, including when storage is unavailable.
+      (() => {
+        const root = document.documentElement
+        let saved
+        try { saved = localStorage.getItem('coupe-theme') } catch {}
+        if (saved === 'dark' || saved === 'light') root.dataset.preference = saved
+        root.dataset.theme = root.dataset.preference || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      })()
+    </script>
+    <style>html[data-theme="dark"] { background-color: #201c19; color-scheme: dark }</style>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Coupe Paparemborde" />

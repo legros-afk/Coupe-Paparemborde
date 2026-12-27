@@ -1,3 +1,4 @@
+import ThemeToggle from './ThemeToggle'
 import Icon from './Icon'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -45,6 +46,7 @@ export default function NavBar() {
             <span className="font-medium">{label}</span>
           </NavLink>
         ))}
+        <ThemeToggle />
       </div>
     </nav>
   )

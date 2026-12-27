@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
+import ThemeToggle from './components/ThemeToggle'
 import NavBar from './components/NavBar'
 import { useSwipeNav } from './hooks/useSwipeNav'
 import LoginPage    from './pages/LoginPage'
@@ -21,7 +22,12 @@ function PrivateRoute({ children }) {
 function PublicRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return <LoadingSpinner label="Chargement…" />
-  return user ? <Navigate to="/dashboard" replace /> : children
+  return user ? <Navigate to="/dashboard" replace /> : (
+    <>
+      <ThemeToggle className="absolute top-[calc(.5rem+env(safe-area-inset-top))] right-3 z-10 bg-creme-light text-warm-black" />
+      {children}
+    </>
+  )
 }
 
 function AppLayout({ children }) {
