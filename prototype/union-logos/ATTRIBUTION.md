@@ -1,8 +1,18 @@
 # Rugby crests — private family prototype only
 
-Source: [FootyLogos.com](https://www.footylogos.com/competition/rugby-world-cup-2027). See [logo usage rights](https://www.footylogos.com/logo-usage-right). Copyright and trademarks remain with their respective owners. Downloading or crediting a file grants no permission to use the mark.
+21 of 24 local crests: [FootyLogos.com](https://www.footylogos.com/competition/rugby-world-cup-2027). See [logo usage rights](https://www.footylogos.com/logo-usage-right). Copyright and trademarks remain with their respective owners. Downloading or crediting a file grants no permission to use the mark.
 
-Local family preview only. No public distribution, deployment or commercial use. Any deployment requires separate explicit approval and rights review. POR, SAM and ZIM use placeholders; no files were sourced for them.
+Local family preview only. No public distribution, deployment or commercial use. Any deployment requires separate explicit approval and rights review.
+
+## Flo-supplied images
+
+- [POR.png](https://www.logo.dev/search/brands/fpr.pt) — Flo-supplied via Discord, Logo.dev.
+- [SAM.png](https://www.logo.dev/search/brands/samoarugbyunion.com) — Flo-supplied via Discord, Logo.dev.
+- ZIM.png — Flo-supplied via Discord; original source not provided.
+
+[Logo.dev terms](https://www.logo.dev/legal/terms) apply to the Logo.dev sources. The three supplied files were trimmed, given transparent outer margins and centred on 512 × 512 PNG canvases.
+
+## FootyLogos.com
 
 - [ARG.svg](https://www.footylogos.com/logos/argentina-rugby)
 - [AUS.svg](https://www.footylogos.com/logos/australia-rugby)

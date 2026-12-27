@@ -31,6 +31,7 @@ globalThis.RugbyTeams = (() => {
     ARG: 'svg', AUS: 'svg', CAN: 'svg', CHI: 'png', ENG: 'svg', FIJ: 'svg', FRA: 'svg',
     GEO: 'svg', HKG: 'svg', IRE: 'svg', ITA: 'svg', JAP: 'svg', NZL: 'svg', ROM: 'png',
     SCO: 'svg', RSA: 'svg', ESP: 'svg', TON: 'png', USA: 'png', URU: 'png', WAL: 'svg',
+    POR: 'png', SAM: 'png', ZIM: 'png',
   }
   function team(code, name, flag, initials, primary, secondary, accent, text, outline) {
     const format = privateFormats[code]

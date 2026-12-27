@@ -18,9 +18,9 @@ Score snapshots alone drive only generic lead, tie, points and final states. Nev
 
 ## Union crests · private family prototype only
 
-Flo authorised local family preview of the 21 [credited FootyLogos.com files](prototype/union-logos/ATTRIBUTION.md), not public or commercial use. This is not rights clearance. Keep these assets out of production. Any deployment requires separate explicit approval, rights-holder review and documented permissions covering distribution, caching, geography, expiry, attribution and modification.
+Flo authorised local family preview of all 24 [local crests: 21 from FootyLogos.com and three supplied by Flo](prototype/union-logos/ATTRIBUTION.md), not public or commercial use. This is not rights clearance. Keep these assets out of production. Any deployment requires separate explicit approval, rights-holder review and documented permissions covering distribution, caching, geography, expiry, attribution and modification.
 
-`privateFormats` lists the exact local SVG or PNG files. Catalogue slugs alone never enable images. The match replaces the provisional initials and flag only after successful local loading. POR, SAM and ZIM have no record; missing or broken files use the same fallback. Windows may show regional letters instead of flag emoji. Keep the French name visible.
+`privateFormats` lists the exact local SVG or PNG files. Catalogue slugs alone never enable images. The match replaces the provisional initials and flag only after successful local loading. POR, SAM and ZIM have local PNGs without FootyLogos slugs. Missing or broken files use the same fallback. Windows may show regional letters instead of flag emoji. Keep the French name visible.
 
 ### Reference records · FootyLogos.com
 
