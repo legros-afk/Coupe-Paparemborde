@@ -8,8 +8,9 @@ const failed = () => json({ error: 'Relay unavailable' }, 502)
 
 async function authenticated(request, env, send) {
   const token = /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1]
-  if (!token || !env.FIREBASE_WEB_API_KEY) return false
-  const url = new URL('https://identitytoolkit.googleapis.com/v1/accounts:lookup')
+  const family = new Set(String(env.FAMILY_UIDS ?? '').split(',').map(uid => uid.trim()).filter(Boolean))
+  if (!token || !env.FIREBASE_WEB_API_KEY || family.size === 0) return false
+  const url = new URL(env.FIREBASE_AUTH_BASE || 'https://identitytoolkit.googleapis.com/v1/accounts:lookup')
   url.searchParams.set('key', env.FIREBASE_WEB_API_KEY)
   const response = await send(url, {
     method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json' },
@@ -17,7 +18,7 @@ async function authenticated(request, env, send) {
   })
   if (!response.ok) return false
   const user = (await response.json()).users?.[0]
-  return Boolean(user?.localId && !user.disabled)
+  return Boolean(user?.localId && !user.disabled && family.has(user.localId))
 }
 
 async function signingKey(secret) {

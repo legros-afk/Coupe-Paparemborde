@@ -34,12 +34,18 @@ function Chip({ active, label, onClick }) {
 
 export default function MatchesPage() {
   const navigate     = useNavigate()
-  const { matches: allMatches } = useMatches()
+  const { matches: allMatches, liveStatus, liveError } = useMatches()
   const allUsers     = useUsers()
   const [filtrePhase,  setFiltrePhase]  = useState(null)
   const [filtreStatut, setFiltreStatut] = useState(null)
 
   const codeVersUser = buildCodeToUser(allUsers)
+  const liveLabel = {
+    live: '● Direct automatique connecté',
+    connecting: 'Connexion au direct…',
+    reconnecting: 'Reconnexion au direct…',
+    idle: 'Direct indisponible',
+  }[liveStatus]
 
   const filtered = allMatches
     .filter(m => !filtrePhase  || m.phase  === filtrePhase)
@@ -62,6 +68,7 @@ export default function MatchesPage() {
       <header className="pitch">
         <p className="eyebrow">Australie · 2027</p>
         <h1 className="text-3xl font-black tracking-tight mt-1">Calendrier</h1>
+        {liveLabel && <p role="status" className="text-xs font-semibold mt-2" title={liveError ?? undefined}>{liveLabel}</p>}
       </header>
 
       {/* Filters */}

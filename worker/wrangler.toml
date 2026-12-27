@@ -1,6 +1,7 @@
 name = "coupe-rugby-live"
 main = "index.js"
 compatibility_date = "2025-09-01"
+compatibility_flags = ["fetch_redirect_error"]
 workers_dev = false
 [observability]
 enabled = false

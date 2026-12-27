@@ -1,6 +1,8 @@
 name = "coupe-paparemborde"
 account_id = "42ca38ab2edb69a27e062af596e22cb1"
 compatibility_date = "2026-04-15"
+compatibility_flags = ["fetch_redirect_error"]
+main = "./worker/pages.js"
 
 # Domaine : Cloudflare crée le DNS + certificat automatiquement au deploy
 routes = [

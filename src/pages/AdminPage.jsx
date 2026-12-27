@@ -2,7 +2,7 @@ import DrawCeremony from '../components/DrawCeremony'
 import Icon from '../components/Icon'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { doc, addDoc, updateDoc, setDoc, getDoc, deleteDoc, deleteField, collection, writeBatch } from 'firebase/firestore'
+import { doc, addDoc, updateDoc, setDoc, getDoc, deleteDoc, deleteField, collection, writeBatch, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { useCurrentUser } from '../hooks/useCurrentUser'
@@ -235,7 +235,7 @@ function OngletMembres() {
 const EMPTY_MATCH = { homeTeamCode: '', awayTeamCode: '', phase: 'PHASE_DE_POULES', groupe: '', stade: '', ville: '', dateLocal: '' }
 
 function OngletMatchs() {
-  const { matches, error: matchesError } = useMatches()
+  const { matches, storedMatches, error: matchesError } = useMatches()
   const [showForm, setShowForm]     = useState(false)
   const [showJson, setShowJson]     = useState(false)
   const [form, setForm]             = useState(EMPTY_MATCH)
@@ -266,7 +266,7 @@ function OngletMatchs() {
   async function chargerRwc2027() {
     setSaving(true)
     try {
-      const operations = planFixtureImport(matches, RWC2027_FIXTURES)
+      const operations = planFixtureImport(storedMatches, RWC2027_FIXTURES)
       const batch = writeBatch(db)
       let added = 0
       let updated = 0
@@ -307,7 +307,7 @@ function OngletMatchs() {
         catch (err) { throw new Error(`match ${i + 1} : ${err.message}`) }
       })
 
-      const operations = planFixtureImport(matches, docs)
+      const operations = planFixtureImport(storedMatches, docs)
       const batch = writeBatch(db)
       let added = 0
       let updated = 0
@@ -460,7 +460,7 @@ function OngletScores() {
   return (
     <div className="px-4 py-4 flex flex-col gap-3">
       <p className="text-xs text-warm-gray">
-        Saisir les scores — le classement est recalculé automatiquement à partir des matchs terminés
+        Saisir ou corriger les scores : le direct automatique est utilisé par défaut, une correction manuelle reste prioritaire
       </p>
       {pending.length === 0 && (
         <p className="text-center text-warm-gray py-8 text-sm">Aucun match en attente</p>
@@ -481,6 +481,9 @@ function OngletScores() {
 // dérivés (computeStandings), donc corriger un score reste toujours cohérent.
 function CarteSaisieScore({ match }) {
   const done = match.statut === 'TERMINE'
+  const manual = match.scoreOverride === true || match.statusOverride === true ||
+    match.liveScoreLocked === true || match.liveStatusLocked === true ||
+    (!match.liveProviderId && match.statut !== 'PLANIFIE')
   const [home, setHome]   = useState(done ? String(match.homeScore) : '')
   const [away, setAway]   = useState(done ? String(match.awayScore) : '')
   const [saving, setSaving] = useState(false)
@@ -494,7 +497,8 @@ function CarteSaisieScore({ match }) {
     setSaving(true)
     try {
       await updateDoc(doc(db, COLLECTION_MATCHES, match.id), {
-        homeScore: h, awayScore: v, statut: 'TERMINE'
+        homeScore: h, awayScore: v, statut: 'TERMINE',
+        scoreOverride: true, statusOverride: true, manualUpdatedAt: serverTimestamp(),
       })
       showToast(done ? 'Score corrigé !' : 'Score enregistré !')
     } catch (err) { showToast('Erreur : ' + err.message) }
@@ -505,10 +509,11 @@ function CarteSaisieScore({ match }) {
     setSaving(true)
     try {
       await updateDoc(doc(db, COLLECTION_MATCHES, match.id), {
-        homeScore: null, awayScore: null, statut: 'PLANIFIE'
+        homeScore: null, awayScore: null, statut: 'PLANIFIE',
+        scoreOverride: false, statusOverride: false, manualUpdatedAt: deleteField(),
       })
       setHome(''); setAway('')
-      showToast('Résultat annulé')
+      showToast('Réinitialisation : le direct automatique reprend')
     } catch (err) { showToast('Erreur : ' + err.message) }
     finally { setSaving(false) }
   }
@@ -517,7 +522,9 @@ function CarteSaisieScore({ match }) {
     setSaving(true)
     try {
       const nouveau = match.statut === 'EN_COURS' ? 'PLANIFIE' : 'EN_COURS'
-      await updateDoc(doc(db, COLLECTION_MATCHES, match.id), { statut: nouveau })
+      await updateDoc(doc(db, COLLECTION_MATCHES, match.id), {
+        statut: nouveau, statusOverride: true, manualUpdatedAt: serverTimestamp(),
+      })
       showToast(nouveau === 'EN_COURS' ? 'Match en direct 🔴' : 'Match repassé à venir')
     } catch (err) { showToast('Erreur : ' + err.message) }
     finally { setSaving(false) }
@@ -539,7 +546,10 @@ function CarteSaisieScore({ match }) {
           {nom(match.awayTeamCode)} <Flag code={match.awayTeamCode} width={20} />
         </span>
       </div>
-      <p className="text-xs text-warm-gray text-center mb-3">{PHASES[match.phase]?.label} · {formatDate(match.dateTimestamp)}</p>
+      <p className="text-xs text-warm-gray text-center mb-1">{PHASES[match.phase]?.label} · {formatDate(match.dateTimestamp)}</p>
+      <p className={`text-[11px] text-center mb-3 ${manual ? 'text-orange-dark font-semibold' : 'text-warm-gray'}`}>
+        {manual ? '✏️ Correction manuelle prioritaire' : match.liveProviderId ? '● Score automatique connecté' : 'Score automatique si disponible'}
+      </p>
       <div className="flex items-center gap-2">
         <input type="number" min="0" max="999" value={home} onChange={e => setHome(e.target.value)}
           placeholder="0" aria-label={`Score ${nom(match.homeTeamCode)}`}
@@ -561,10 +571,10 @@ function CarteSaisieScore({ match }) {
             {match.statut === 'EN_COURS' ? '⏸ Plus en direct' : '🔴 En direct'}
           </button>
         )}
-        {done && (
+        {manual && (
           <button onClick={annuler} disabled={saving}
             className="text-xs text-red-400 font-medium px-2 py-1">
-            ↩ Annuler le résultat
+            ↩ Réinitialiser (auto)
           </button>
         )}
       </div>

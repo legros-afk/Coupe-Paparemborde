@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createRelay } from './index.js'
 
 const pack = JSON.parse(readFileSync(new URL('../tests/fixtures/live/rugby.json', import.meta.url)))
-const env = { SPORTSAPI_KEY: 'dummy-sports-secret', SESSION_SECRET: 'test-signing-only', FIREBASE_WEB_API_KEY: 'dummy-web' }
+const env = { SPORTSAPI_KEY: 'dummy-sports-secret', SESSION_SECRET: 'test-signing-only', FIREBASE_WEB_API_KEY: 'dummy-web', FAMILY_UIDS: 'tester' }
 class Socket extends EventTarget {
   sent = []
   accept() { this.accepted = true }
@@ -20,8 +20,10 @@ function setup() {
     async send(url, options) {
       if (url.hostname === 'identitytoolkit.googleapis.com') {
         state.auth.push([url.href, options.method, JSON.parse(options.body)])
-        return JSON.parse(options.body).idToken === 'dummy-good'
-          ? Response.json({ users: [{ localId: 'tester' }] }) : Response.json({}, { status: 400 })
+        const idToken = JSON.parse(options.body).idToken
+        const users = { 'dummy-good': 'tester', 'dummy-outsider': 'outsider' }
+        return users[idToken]
+          ? Response.json({ users: [{ localId: users[idToken] }] }) : Response.json({}, { status: 400 })
       }
       state.requests.push([url, options])
       if (options.headers.Upgrade) return { status: 101, webSocket: upstream }
@@ -46,6 +48,7 @@ function setup() {
   }
   state.ticket = async () => (await (await state.call('/ws-ticket')).json()).ticket
   state.open = async () => state.call('/ws?ticket=' + await state.ticket())
+  state.worker = worker
   return state
 }
 
@@ -54,12 +57,22 @@ test('auth precedes cache and ticket; Firebase gets POST, not upstream credentia
   for (const path of ['/api/live', '/ws-ticket']) {
     assert.equal((await s.call(path, '')).status, 401)
     assert.equal((await s.call(path, 'bad')).status, 401)
+    assert.equal((await s.call(path, 'dummy-outsider')).status, 401)
   }
   assert.equal(s.requests.length, 0)
   assert.deepEqual(s.auth[0], ['https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=dummy-web', 'POST', { idToken: 'bad' }])
   assert.equal((await s.call('/api/live')).status, 200)
   assert.equal((await s.call('/api/live', 'bad')).status, 401)
   assert.equal((await s.call('/api/match/x')).status, 404)
+})
+
+test('missing family allowlist fails closed even with a valid Firebase account', async () => {
+  const s = setup()
+  const response = await s.worker.fetch(new Request('https://relay.test/api/live', {
+    headers: { Authorization: 'Bearer dummy-good' },
+  }), { ...env, FAMILY_UIDS: '' })
+  assert.equal(response.status, 401)
+  assert.equal(s.requests.length, 0)
 })
 
 test('normalized REST, short cache, no key or token forwarding to clients', async () => {

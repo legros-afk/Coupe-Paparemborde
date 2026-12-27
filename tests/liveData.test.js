@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { RWC2027_FIXTURES as fixtures } from '../src/data/rwc2027fixtures.js'
-import { normalizeMatch, normalizeIncidents, reconcileMatch, applyMatchFrame } from '../src/utils/liveData.js'
+import { normalizeMatch, normalizeIncidents, reconcileMatch, applyMatchFrame, mergeLiveMatch, routeProviderFrame } from '../src/utils/liveData.js'
 const pack = JSON.parse(readFileSync(new URL('./fixtures/live/rugby.json', import.meta.url)))
 
 test('club snapshot and explicit incidents', () => {
@@ -29,15 +29,15 @@ test('final, bronze and penalty try', () => {
   assert.equal(normalizeIncidents(pack.penaltyTry)[0].type, 'penaltyTry')
 })
 
-test('36 real pool matches cover all 24 app codes', () => {
+test('36 real pool matches reconcile with sportsDbId and cover all 24 app codes', () => {
   const matches = pack.pool.map(normalizeMatch)
   assert.equal(matches.length, 36)
   assert.equal(new Set(matches.map(m => m.providerId)).size, 36)
-  assert.deepEqual(new Set(matches.flatMap(m => [m.homeTeamCode, m.awayTeamCode])),
-    new Set(fixtures.flatMap(m => [m.homeTeamCode, m.awayTeamCode])))
+  const poolCodes = fixtures.filter(f => f.sportsDbId).flatMap(m => [m.homeTeamCode, m.awayTeamCode])
+  assert.deepEqual(new Set(matches.flatMap(m => [m.homeTeamCode, m.awayTeamCode])), new Set(poolCodes))
   assert.ok(matches.every(m => m.statut === 'PLANIFIE'))
   const unmatched = matches.filter(m => !reconcileMatch(m, fixtures))
-  assert.deepEqual(unmatched.map(m => m.providerId), ['16248078']) // NZL–AUS reversed in app
+  assert.deepEqual(unmatched, [])
   const m = matches[0]
   assert.equal(m.dateTimestamp, pack.pool[0].startTimestamp * 1000)
   const f = { ...m, providerId: undefined }
@@ -62,4 +62,40 @@ test('replace snapshots, patch absolute fields, reject stale frames', () => {
   assert.equal(applyMatchFrame(update, { type: 'snapshot', data: first }), update)
   assert.equal(applyMatchFrame(update, { changeTs: first.changeTs, data: { 'awayScore.current': 3 } }), update)
   assert.equal(applyMatchFrame({ ...first, extra: true }, { type: 'snapshot', data: first }).extra, undefined)
+})
+
+test('provider routing handles real batch snapshots, dotted updates and incident snapshots', () => {
+  const batch = routeProviderFrame({ type: 'snapshot', data: { events: pack.pool } })
+  assert.equal(batch.matchFrames.length, 36)
+  assert.equal(new Set(batch.matchFrames.map(f => f.id)).size, 36)
+
+  const detail = routeProviderFrame({ type: 'snapshot', data: pack.detail.data })
+  assert.equal(detail.matchFrames[0].id, '16535005')
+  const changeTs = pack.detail.data.event.changeTs + 1
+  const update = routeProviderFrame({ type: 'update', changeTs,
+    data: { eventId: '16535005', 'homeScore.current': 32, 'status.type': 'inprogress' } })
+  assert.equal(update.matchFrames[0].frame.data['homeScore.current'], 32)
+
+  const incidents = routeProviderFrame({ type: 'snapshot', matchId: '16535005', data: { incidents: pack.club.data.incidents } })
+  assert.equal(incidents.incidentFrames[0].matchId, '16535005')
+  assert.equal(incidents.incidentFrames[0].incidents.length, 32)
+  assert.deepEqual(routeProviderFrame({ type: 'welcome', data: { sport: 'rugby' } }), { matchFrames: [], incidentFrames: [] })
+})
+
+test('live overlay preserves canonical fixtures and manual admin corrections', () => {
+  const fixture = { ...fixtures.find(f => f.sportsDbId === '16248078'), id: 'nzl-aus', homeScore: null, awayScore: null, statut: 'PLANIFIE' }
+  const live = { providerId: '16248078', homeTeamCode: 'NZL', awayTeamCode: 'AUS', homeScore: 20, awayScore: 10, statut: 'EN_COURS', changeTs: 42 }
+  const merged = mergeLiveMatch(fixture, live, [{ id: 'try-1' }])
+  assert.deepEqual([merged.homeScore, merged.awayScore, merged.statut], [20, 10, 'EN_COURS'])
+  assert.equal(merged.homeTeamCode, 'NZL')
+  assert.equal(merged.dateTimestamp, fixture.dateTimestamp)
+  assert.equal(merged.incidents.length, 1)
+
+  const manual = mergeLiveMatch({ ...fixture, homeScore: 99, awayScore: 88, statut: 'TERMINE', scoreOverride: true, statusOverride: true }, live)
+  assert.deepEqual([manual.homeScore, manual.awayScore, manual.statut], [99, 88, 'TERMINE'])
+  assert.equal(manual.liveScoreLocked, true)
+  const reset = mergeLiveMatch({ ...fixture, scoreOverride: false, statusOverride: false }, live)
+  assert.deepEqual([reset.homeScore, reset.awayScore, reset.statut], [20, 10, 'EN_COURS'])
+  const legacy = mergeLiveMatch({ ...fixture, homeScore: 7, awayScore: 6, statut: 'TERMINE' }, live)
+  assert.deepEqual([legacy.homeScore, legacy.awayScore, legacy.statut], [7, 6, 'TERMINE'])
 })

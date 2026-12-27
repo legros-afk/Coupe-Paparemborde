@@ -25,9 +25,11 @@ export function normalizeMatch(input) {
 export function reconcileMatch(match, fixtures, toleranceMs = 15 * 60_000) {
   if (!match || !teams.has(match.homeTeamCode) || !teams.has(match.awayTeamCode)) return null
   const same = f => f.homeTeamCode === match.homeTeamCode && f.awayTeamCode === match.awayTeamCode
-  const ids = fixtures.filter(f => f.providerId != null && String(f.providerId) === match.providerId)
+  const providerId = f => f.providerId ?? f.sportsDbId ?? null
+  const bound = f => providerId(f) != null && String(providerId(f)) !== ''
+  const ids = fixtures.filter(f => bound(f) && String(providerId(f)) === match.providerId)
   if (ids.length) return ids.length === 1 && same(ids[0]) ? ids[0] : null
-  const candidates = fixtures.filter(f => f.providerId == null && same(f) &&
+  const candidates = fixtures.filter(f => !bound(f) && same(f) &&
     Number.isFinite(f.dateTimestamp) && Number.isFinite(match.dateTimestamp) &&
     Math.abs(f.dateTimestamp - match.dateTimestamp) <= toleranceMs)
   return candidates.length === 1 ? candidates[0] : null
@@ -85,4 +87,70 @@ export function applyMatchFrame(previous, frame) {
   }
   if (Object.hasOwn(fields, 'startTimestamp')) next.startTimestamp = fields.startTimestamp
   return next
+}
+
+// Apply provider data to the canonical Wikipedia fixture. Manual admin fields win.
+export function mergeLiveMatch(fixture, live, incidents = null) {
+  if (!live) return incidents ? { ...fixture, incidents } : fixture
+  const hasOverrideFields = fixture.scoreOverride != null || fixture.statusOverride != null
+  const legacyScoreLock = !hasOverrideFields && (fixture.statut === 'TERMINE' ||
+    Number.isFinite(fixture.homeScore) || Number.isFinite(fixture.awayScore))
+  const legacyStatusLock = !hasOverrideFields && fixture.statut && fixture.statut !== 'PLANIFIE'
+  const scoreLocked = fixture.scoreOverride === true || legacyScoreLock
+  const statusLocked = fixture.statusOverride === true || legacyStatusLock
+  const merged = {
+    ...fixture,
+    homeScore: scoreLocked ? fixture.homeScore : live.homeScore ?? fixture.homeScore,
+    awayScore: scoreLocked ? fixture.awayScore : live.awayScore ?? fixture.awayScore,
+    statut: statusLocked ? fixture.statut : live.statut ?? fixture.statut,
+    liveProviderId: live.providerId,
+    liveChangeTs: live.changeTs ?? null,
+    liveScoreLocked: scoreLocked,
+    liveStatusLocked: statusLocked,
+  }
+  return incidents ? { ...merged, incidents } : merged
+}
+
+// Route only documented match/incident containers; welcome, ping and pong are ignored.
+export function routeProviderFrame(frame) {
+  const empty = { matchFrames: [], incidentFrames: [] }
+  if (!frame || typeof frame !== 'object') return empty
+  const data = frame.data ?? frame
+  if (!data || typeof data !== 'object') return empty
+  const changeTs = frame.changeTs ?? data.changeTs
+  const matchFrames = []
+  const incidentFrames = []
+  const matchId = data.matchId ?? data.eventId ?? frame.matchId ?? frame.eventId ?? data.event?.id
+  const addIncidents = (items, replace = true) => {
+    if (matchId == null) return
+    const incidents = items.map(normalizeIncident).filter(Boolean)
+    incidentFrames.push({ matchId: String(matchId), incidents, replace })
+  }
+
+  if (Array.isArray(data.incidents)) addIncidents(data.incidents)
+  else if (data.incident && typeof data.incident === 'object') addIncidents([data.incident], false)
+  else if (data.incidentType) addIncidents([data], false)
+
+  const events = Array.isArray(data) ? data : Array.isArray(data.events) ? data.events : null
+  if (events) {
+    for (const event of events) {
+      if (!event || typeof event !== 'object' || event.id == null) continue
+      const type = frame.type === 'update' ? 'update' : 'snapshot'
+      matchFrames.push({ id: String(event.id), frame: { type, data: event, changeTs: event.changeTs ?? changeTs } })
+    }
+    return { matchFrames, incidentFrames }
+  }
+
+  const updateId = data.eventId ?? data.matchId ?? frame.eventId ?? frame.matchId
+  const dotted = Object.keys(data).some(key => key.includes('.'))
+  if (frame.type === 'update' || (updateId != null && dotted)) {
+    if (updateId != null) matchFrames.push({ id: String(updateId), frame: { type: 'update', data, changeTs } })
+    return { matchFrames, incidentFrames }
+  }
+
+  const event = data.event ?? (data.id != null ? data : null)
+  if (event?.id != null) {
+    matchFrames.push({ id: String(event.id), frame: { type: 'snapshot', data: event, changeTs: event.changeTs ?? changeTs } })
+  }
+  return { matchFrames, incidentFrames }
 }
