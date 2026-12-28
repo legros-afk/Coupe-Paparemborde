@@ -22,6 +22,15 @@ test('kits match exactly the 24 real fixture codes and local country labels', ()
   }
 })
 
+test('shirt initials are unique, compact and use clear country codes for Chile and Spain', () => {
+  const entries = Object.values(teams)
+  const initials = entries.map(team => team.initials)
+  assert.equal(new Set(initials).size, 24)
+  for (const value of initials) assert.match(value, /^[A-Z]{2,4}$/)
+  assert.equal(teams.CHI.initials, 'CHI')
+  assert.equal(teams.ESP.initials, 'ESP')
+})
+
 function luminance(hex) {
   const [r, g, b] = hex.slice(1).match(/../g).map(pair => {
     const v = parseInt(pair, 16) / 255
