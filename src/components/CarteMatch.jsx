@@ -3,6 +3,8 @@ import DuelIntro, { claimIntro } from './DuelIntro'
 import StatutBadge from './StatutBadge'
 import Flag from './Flag'
 import DuelIcon from './DuelIcon'
+import DuelScene from './DuelScene'
+import { canShowDuel } from '../utils/duelState'
 import { nom } from '../data/countries'
 import { PHASES } from '../constants'
 
@@ -31,7 +33,7 @@ export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
   function openChat() {
     const won = match.statut === 'TERMINE' && Number.isFinite(match.homeScore) &&
       Number.isFinite(match.awayScore) && match.homeScore !== match.awayScore
-    if (homeUser && awayUser && homeUser.uid !== awayUser.uid && claimIntro(match.id, won)) {
+    if (canShowDuel(homeUser, awayUser) && claimIntro(match.id, won)) {
       setIntro({ match, home: homeUser, away: awayUser, won, onFinish: onClick })
     } else {
       onClick()
@@ -39,6 +41,7 @@ export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
   }
 
   const isDuel = homeUser != null || awayUser != null
+  const showDuel = canShowDuel(homeUser, awayUser) && match.duel
   const phase = PHASES[match.phase] ?? PHASES.PHASE_DE_POULES
   const clickable = !!onClick && isDuel
   const Card = clickable ? 'button' : 'article'
@@ -66,6 +69,7 @@ export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
           <Team code={match.awayTeamCode} owner={awayUser} />
         </span>
         {match.stade && <span className="block mt-3 text-xs">{match.stade}{match.ville ? `, ${match.ville}` : ''}</span>}
+        {showDuel && <DuelScene match={match} home={homeUser} away={awayUser} compact />}
         {isDuel && (
           <span className="block border-t border-dashed border-creme-mid mt-3 pt-3 text-xs font-bold text-orange-dark">
             <DuelIcon /> Duel familial {clickable && '· Ouvrir le chat →'}

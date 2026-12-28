@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore'
 import { db } from '../firebase'
 import { COLLECTION_MATCHES } from '../constants'
 import { useLiveData } from '../context/LiveDataContext'
 import { mergeLiveMatch, reconcileMatch } from '../utils/liveData.js'
+import { reduceDuelState } from '../utils/duelState.js'
 
 export function useMatches() {
   const [firestoreMatches, setFirestoreMatches] = useState([])
+  const duelStates = useRef(new Map())
   const [error, setError] = useState(null)
   const {
     liveMatches, incidentsByMatch, status: liveStatus,
@@ -29,7 +31,10 @@ export function useMatches() {
     if (live && !reconcileMatch(live, [fixture])) live = null
     if (!live) live = liveMatches.find(candidate => reconcileMatch(candidate, [fixture])) ?? null
     const incidents = live ? incidentsByMatch[live.providerId] : null
-    return mergeLiveMatch(fixture, live, incidents)
+    const merged = mergeLiveMatch(fixture, live, incidents)
+    const duel = reduceDuelState(duelStates.current.get(fixture.id), merged)
+    duelStates.current.set(fixture.id, duel)
+    return { ...merged, duel }
   }), [firestoreMatches, liveMatches, liveById, incidentsByMatch])
 
   return { matches, storedMatches: firestoreMatches, error, liveStatus, liveError, loadIncidents }

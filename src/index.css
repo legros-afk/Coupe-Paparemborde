@@ -113,6 +113,46 @@
 }
 .draw-entry { animation: reveal 200ms ease-out; }
 
+.duel-spring {
+  transform-origin: center bottom;
+  animation: duel-spring 300ms cubic-bezier(.17,.85,.32,1.16) both;
+}
+.duel-kick-ball { animation: duel-kick 300ms ease-out both; }
+.duel-bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: .35rem .65rem;
+  border: 2px solid #1a1208;
+  border-radius: 1rem;
+  background: #faf5ec;
+  color: #1a1208;
+  font-size: .75rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.duel-bubble::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 6px);
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: #faf5ec;
+  border-right: 2px solid #1a1208;
+  border-bottom: 2px solid #1a1208;
+  transform: rotate(45deg);
+}
+@keyframes duel-spring {
+  from { opacity: .75; transform: translateY(5px) scale(.94); }
+  70% { transform: translateY(0) scale(1.025); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes duel-kick {
+  from { transform: translate(-12px, 20px) rotate(-25deg); }
+  to { transform: translate(0, -8px) rotate(15deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
