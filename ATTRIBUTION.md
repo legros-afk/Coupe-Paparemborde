@@ -26,3 +26,16 @@ The sanitized files under `tests/fixtures/live/` are derived from read-only Spor
 ## Team crests
 
 See `prototype/union-logos/ATTRIBUTION.md` for the 24 local crest sources and family-use notes.
+
+## Venue illustration references
+
+`VenueBackdrop.jsx` contains original simplified SVG artwork; no reference photograph is shipped or fetched by the app. Architectural reference pages used during design were:
+
+- https://en.wikipedia.org/wiki/Perth_Stadium
+- https://en.wikipedia.org/wiki/Stadium_Australia
+- https://en.wikipedia.org/wiki/North_Queensland_Stadium
+- https://en.wikipedia.org/wiki/Docklands_Stadium
+- https://en.wikipedia.org/wiki/Lang_Park
+- https://en.wikipedia.org/wiki/Adelaide_Oval
+- https://en.wikipedia.org/wiki/Sydney_Football_Stadium_(2022)
+- https://en.wikipedia.org/wiki/Newcastle_International_Sports_Centre

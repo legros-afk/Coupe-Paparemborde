@@ -3,6 +3,8 @@ import Flag from './Flag'
 import { RugbyBallIcon, RugbyPostsIcon } from './RugbyIcons'
 import { nom } from '../data/countries'
 import { parseAvatar } from '../utils/avatar'
+import VenueBackdrop from './VenueBackdrop'
+import { resolveVenue } from '../data/venues'
 import { duelPose, duelText } from '../utils/duelState'
 
 const KICKS = new Set(['conversion', 'penalty', 'threePoints', 'drop'])
@@ -48,27 +50,32 @@ export default function DuelScene({ match, home, away, compact = false }) {
   const state = match.duel
   if (!state) return null
   const text = duelText(state, { homeName: home.prenom, awayName: away.prenom })
+  const venue = resolveVenue(match.stade, match.ville)
   const Wrapper = compact ? 'span' : 'div'
   const kick = state.event && KICKS.has(state.event.type)
   const scored = state.homeScore != null && state.awayScore != null
   return <Wrapper
     className={`${compact ? 'block mt-3 p-2' : 'block p-3'} relative overflow-hidden rounded-2xl border border-creme-light/40 bg-warm-black/85 text-creme-light`}
     data-duel-scene={compact ? 'compact' : 'full'}
+    data-venue={venue.key}
+    data-venue-name={venue.name}
     data-revision={state.revision}
     data-animate={state.animate ? 'true' : 'false'}
   >
-    <span className="flex items-center justify-center gap-3 mb-1">
+    <VenueBackdrop stade={match.stade} ville={match.ville} compact={compact} />
+    <span className="absolute inset-0 bg-warm-black/10" aria-hidden="true" />
+    <span className="relative z-10 flex items-center justify-center gap-3 mb-1">
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{text.announcement}</span>
       <span className="rounded-lg bg-creme-light text-warm-black px-3 py-1 font-black tabular-nums">
         {scored ? `${state.homeScore} – ${state.awayScore}` : 'VS'}
       </span>
     </span>
-    <span className="grid grid-cols-[1fr_auto_1fr] gap-1 items-end">
+    <span className="relative z-10 grid grid-cols-[1fr_auto_1fr] gap-1 items-end">
       <Player user={home} code={match.homeTeamCode} side="home" state={state} compact={compact} />
       <Centre state={state} compact={compact} />
       <Player user={away} code={match.awayTeamCode} side="away" state={state} compact={compact} />
     </span>
-    <span className="block mt-2 text-center">
+    <span className="relative z-10 block mt-2 text-center">
       {text.eyebrow && <span className={state.event ? 'duel-bubble' : 'inline-block text-xs font-bold text-lime-rwc'}>
         {state.event && <span aria-hidden="true">{kick ? '🏉' : '🏈'} </span>}{text.eyebrow}
       </span>}
