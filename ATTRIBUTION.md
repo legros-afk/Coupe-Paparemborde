@@ -25,7 +25,7 @@ The sanitized files under `tests/fixtures/live/` are derived from read-only Spor
 
 ## Team crests
 
-See `prototype/union-logos/ATTRIBUTION.md` for the 24 local crest sources and family-use notes.
+The 24 local crest files are integrated from `public/logos/` for the private family app. `src/data/logos.js` maps their SVG/PNG formats and `Flag.jsx` retains flag and emoji fallbacks. Source credits and usage restrictions are in `public/logos/ATTRIBUTION.md`, mirrored from `prototype/union-logos/ATTRIBUTION.md`. This local integration is not deployment approval; any deployment requires separate explicit approval and rights review.
 
 ## Venue illustration references
 

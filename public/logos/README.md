@@ -1,19 +1,7 @@
-# Logos d'équipe (optionnel)
+# Logos d'équipe
 
-Par défaut l'application affiche les **drapeaux** des pays. Vous pouvez remplacer
-le drapeau d'un pays par un logo/blason d'équipe :
+Les 24 blasons des équipes de la Coupe du monde 2027 sont locaux, aux formats SVG et PNG. Leur correspondance avec les codes pays est définie dans `src/data/logos.js`.
 
-1. Déposez l'image ici sous le nom `<CODE>.png` — par exemple `FRA.png`, `NZL.png`.
-   Le CODE est le code interne défini dans `src/data/countries.js`
-   (FRA, NZL, RSA, ENG, IRE, ARG, FIJ, SCO, WAL, GEO, JAP, ITA, POR, SAM, TON,
-   URU, ROM, USA, CHI, NAM, ZIM, ESP, CAN, HKG, AUS).
-   Format conseillé : PNG carré à fond transparent, ~160×160 px.
+La chaîne de repli de `Flag.jsx` est : blason local → drapeau flagcdn → emoji. Les codes sans blason, comme NAM, utilisent directement le drapeau. Si un blason ne charge pas, le drapeau prend automatiquement le relais.
 
-2. Ajoutez le même code à l'ensemble `LOGO_CODES` dans `src/data/logos.js`.
-
-Tant qu'un code n'est pas listé, son drapeau reste utilisé. Si le fichier logo
-est manquant ou ne charge pas, l'application retombe automatiquement sur le
-drapeau puis sur l'emoji.
-
-⚠️ N'utilisez que des images dont vous avez le droit d'usage : les blasons des
-fédérations et de World Rugby sont des marques déposées.
+Les sources et les restrictions d'usage sont dans `ATTRIBUTION.md`. Cette intégration est réservée à l'application familiale locale. Tout déploiement demande une approbation explicite et une revue des droits.

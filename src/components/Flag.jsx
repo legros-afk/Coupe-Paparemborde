@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { PAR_CODE, nom } from '../data/countries'
 import { isPlaceholderCode } from '../data/placeholders'
-import { LOGO_CODES, logoUrl } from '../data/logos'
+import { LOGO_CODES, logoUrl, logoBacking } from '../data/logos'
 
-// Emblème d'un pays. Chaîne de repli : logo local (si fourni dans public/logos
-// et listé dans data/logos.js) → drapeau flagcdn (les emoji drapeaux ne
-// s'affichent pas sous Windows) → emoji en dernier recours.
+// Chaîne de repli : blason local → drapeau flagcdn → emoji.
+// Les fonds reprennent la revue visuelle : marine pour GEO/SCO/URU, blanc sinon.
 export default function Flag({ code, width = 24, className = '' }) {
-  const [stage, setStage] = useState(0)
+  const [failure, setFailure] = useState({ code: null, stage: 0 })
+  const stage = failure.code === code ? failure.stage : 0
   const pays = PAR_CODE[code]
 
   if (isPlaceholderCode(code)) {
@@ -22,7 +22,7 @@ export default function Flag({ code, width = 24, className = '' }) {
 
   const sources = []
   if (pays && LOGO_CODES.has(code)) {
-    sources.push({ src: logoUrl(code), rounded: false })
+    sources.push({ src: logoUrl(code), rounded: false, crest: true })
   }
   if (pays) {
     const base   = width <= 20 ? 40 : width <= 40 ? 80 : 160
@@ -31,6 +31,7 @@ export default function Flag({ code, width = 24, className = '' }) {
       src:    `https://flagcdn.com/w${base}/${pays.cc}.png`,
       srcSet: `https://flagcdn.com/w${retina}/${pays.cc}.png 2x`,
       rounded: true,
+      crest: false,
     })
   }
 
@@ -40,16 +41,23 @@ export default function Flag({ code, width = 24, className = '' }) {
     return <span style={{ fontSize: Math.round(width * 0.8) }}>{pays?.drapeau ?? '🏉'}</span>
   }
 
+  const padding = current.crest ? Math.max(2, Math.round(width / 16)) : 0
+
   return (
     <img
       src={current.src}
       srcSet={current.srcSet}
       width={width}
-      alt={pays.nom}
+      alt={current.crest ? `Emblème ${pays.nom}` : pays.nom}
       loading="lazy"
-      onError={() => setStage(s => s + 1)}
+      onError={() => setFailure({ code, stage: stage + 1 })}
       className={`inline-block ${current.rounded ? 'rounded-[3px] shadow-sm' : 'object-contain'} ${className}`}
-      style={{ height: 'auto' }}
+      style={{
+        height: current.crest ? width : 'auto',
+        padding,
+        backgroundColor: current.crest ? logoBacking(code) : undefined,
+        borderRadius: current.crest ? 6 : undefined,
+      }}
     />
   )
 }
