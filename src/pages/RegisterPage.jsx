@@ -6,7 +6,8 @@ import { auth, db } from '../firebase'
 import { COLLECTION_USERS } from '../constants'
 import { signInWithGoogleRegister } from '../utils/googleAuth'
 import AvatarCreator from '../components/AvatarCreator'
-import { DEFAULT_AVATAR, parseAvatar } from '../utils/avatar'
+import { DEFAULT_AVATAR } from '../utils/avatar'
+import { buildRegistrationProfile } from '../utils/registration'
 
 function translateError(code) {
   switch (code) {
@@ -45,7 +46,7 @@ export default function RegisterPage() {
     setError(null)
     setLoadingGoogle(true)
     try {
-      await signInWithGoogleRegister(auth, codeFamille.trim(), avatarSkipped ? null : parseAvatar(avatar))
+      await signInWithGoogleRegister(auth, codeFamille.trim(), avatarSkipped ? null : avatar)
       navigate('/dashboard')
     } catch (err) {
       const msg = translateError(err.code)
@@ -63,15 +64,15 @@ export default function RegisterPage() {
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, mdp)
       try {
-        const savedAvatar = avatarSkipped ? null : parseAvatar(avatar)
-        await setDoc(doc(db, COLLECTION_USERS, cred.user.uid), {
-          uid: cred.user.uid, prenom, nom, email,
-          photoUrl: '', photoDriveId: '',
-          ...(savedAvatar ? { avatar: savedAvatar } : {}),
-          countryCodes: [], isAdmin: false, approved: false,
+        const savedAvatar = avatarSkipped ? null : avatar
+        await setDoc(doc(db, COLLECTION_USERS, cred.user.uid), buildRegistrationProfile({
+          uid: cred.user.uid,
+          prenom,
+          nom,
+          email,
+          avatar: savedAvatar,
           inviteCode: codeFamille.trim(),
-          createdAt: Date.now(),
-        })
+        }))
       } catch (err) {
         // Profil refusé (mauvais code) : on supprime le compte Auth orphelin
         // pour que l'e-mail reste réutilisable au prochain essai.
@@ -102,13 +103,16 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {/* Code famille — requis quel que soit le mode d'inscription */}
+          {/* Code famille : seule porte d’entrée pour les nouvelles inscriptions */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-warm-gray mb-1">Code famille</label>
-            <input type="text" value={codeFamille} onChange={e => setCodeFamille(e.target.value)}
-              aria-label="Code famille"
+            <label htmlFor="family-code" className="block text-sm font-medium text-warm-gray mb-1">Code famille (obligatoire)</label>
+            <input id="family-code" type="text" value={codeFamille} onChange={e => setCodeFamille(e.target.value)}
+              aria-label="Code famille" aria-describedby="family-code-help"
               className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
-              placeholder="Demandez-le sur le groupe WhatsApp 😉" required />
+              placeholder="Code reçu dans le groupe familial" required />
+            <p id="family-code-help" className="mt-2 text-xs text-warm-gray">
+              Ce code confirme que tu rejoins le bon groupe familial. Ton accès s’ouvre automatiquement dès qu’il est accepté.
+            </p>
           </div>
 
           {/* Avatar BD facultatif, commun aux inscriptions e-mail et Google */}

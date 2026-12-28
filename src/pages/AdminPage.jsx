@@ -77,10 +77,9 @@ export default function AdminPage() {
 // ── Membres ────────────────────────────────────────────────────────────────────
 
 function OngletMembres() {
-  const users = useUsers(true)
+  const users = useUsers()
   const { matches } = useMatches()
-  const pending = users.filter(user => user.approved === false)
-  const members = users.filter(user => user.approved !== false)
+  const members = users
   const [selected, setSelected] = useState(null)
   const [codes, setCodes]       = useState([])
   const [saving, setSaving]     = useState(false)
@@ -104,15 +103,6 @@ function OngletMembres() {
     try {
       await setDoc(doc(db, COLLECTION_CONFIG, 'registration'), { inviteCode: inviteCode.trim() }, { merge: true })
       showToast('Code famille enregistré')
-    } catch (e) { showToast('Erreur : ' + e.message) }
-    finally { setSaving(false) }
-  }
-
-  async function approveUser(member) {
-    setSaving(true)
-    try {
-      await updateDoc(doc(db, COLLECTION_USERS, member.uid), { approved: true })
-      showToast(`Accès accordé à ${member.prenom} ${member.nom}`)
     } catch (e) { showToast('Erreur : ' + e.message) }
     finally { setSaving(false) }
   }
@@ -154,29 +144,6 @@ function OngletMembres() {
         <div role="status" aria-live="polite" className="fixed top-24 left-1/2 -translate-x-1/2 bg-warm-black text-white text-sm px-4 py-2 rounded-full z-50 shadow-lg">
           {toast}
         </div>
-      )}
-
-      {pending.length > 0 && (
-        <section className="bg-orange-50 border border-orange-200 rounded-2xl px-4 py-3 flex flex-col gap-3">
-          <div>
-            <h2 className="font-bold text-sm text-warm-black">Demandes en attente</h2>
-            <p className="text-xs text-warm-gray">Ces comptes ne peuvent rien consulter avant votre approbation.</p>
-          </div>
-          {pending.map(member => (
-            <div key={member.uid} className="bg-white rounded-xl px-3 py-3 flex items-center gap-3 shadow-sm">
-              <PhotoProfil url={member.photoUrl} prenom={member.prenom} avatar={member.avatar} teamCode={member.countryCodes?.[0]} size={40} />
-              <div className="flex-1 min-w-0">
-                <p className="font-semibold text-sm text-warm-black truncate">{member.prenom} {member.nom}</p>
-                <p className="text-xs text-warm-gray truncate">{member.email}</p>
-                {member.createdAt && <p className="text-[11px] text-warm-gray">Inscrit le {formatDate(member.createdAt)}</p>}
-              </div>
-              <button onClick={() => approveUser(member)} disabled={saving}
-                className="bg-teal-rwc text-white text-xs font-bold px-3 py-2 rounded-full disabled:opacity-40">
-                Approuver
-              </button>
-            </div>
-          ))}
-        </section>
       )}
 
       {/* Attribution dialog */}
@@ -224,7 +191,7 @@ function OngletMembres() {
       {/* Code famille */}
       <div className="bg-white rounded-2xl px-4 py-3 shadow-sm">
         <p className="text-xs font-semibold text-warm-gray mb-2">
-          🔑 Code famille (requis à l'inscription — vide = inscriptions bloquées)
+          🔑 Code famille : requis à l'inscription. Vide = inscriptions bloquées.
         </p>
         <div className="flex gap-2">
           <input value={inviteCode} onChange={e => setInviteCode(e.target.value)}
@@ -238,7 +205,7 @@ function OngletMembres() {
         </div>
       </div>
 
-      <p className="text-xs text-warm-gray">{members.length} membre(s) approuvé(s) · {pending.length} en attente</p>
+      <p className="text-xs text-warm-gray">{members.length} membre(s) dans la famille</p>
 
       {standings.map(u => (
         <div key={u.uid} className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm">

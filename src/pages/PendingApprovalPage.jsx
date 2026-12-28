@@ -11,10 +11,7 @@ export default function PendingApprovalPage() {
         <div className="text-5xl mb-4" aria-hidden="true">⏳</div>
         <h1 className="text-2xl font-black text-warm-black">Compte en attente</h1>
         <p className="text-sm text-warm-gray mt-3">
-          Votre inscription a bien été enregistrée. Un administrateur doit encore l’approuver.
-        </p>
-        <p className="text-sm text-warm-gray mt-3">
-          Vous pourrez utiliser l’application dès son approbation. Cette page se mettra à jour automatiquement.
+          Ce compte est encore bloqué. Contactez l’administrateur de la famille pour faire vérifier votre accès.
         </p>
         {user?.email && <p className="text-xs text-warm-gray mt-4 break-all">{user.email}</p>}
         <button onClick={() => signOut(auth)}

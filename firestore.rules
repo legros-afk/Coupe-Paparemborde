@@ -13,7 +13,7 @@ service cloud.firestore {
     }
 
     // Les profils existants sans champ approved restent membres.
-    // Les nouvelles inscriptions créent explicitement approved == false.
+    // Les nouvelles inscriptions créent explicitement approved == true.
     function isApproved() {
       return hasProfile() &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('approved', true) == true;
@@ -39,14 +39,14 @@ service cloud.firestore {
       return !('avatar' in data) || validAvatar(data.avatar);
     }
 
-    // Users : un membre approuvé lit les profils, un pending lit seulement le sien.
-    // Création : code famille valide et approved == false obligatoire.
-    // Avatar facultatif mais strict. Seul un admin peut approuver ou attribuer pays et rôles.
+    // Users : les nouveaux membres sont approuvés par le code famille.
+    // Création : code famille valide et approved == true obligatoire.
+    // Les anciens profils approved == false restent bloqués, modérables par un admin.
     match /users/{userId} {
       allow read:   if isApproved() || (isSignedIn() && request.auth.uid == userId);
       allow create: if isSignedIn() && request.auth.uid == userId
         && request.resource.data.isAdmin == false
-        && request.resource.data.approved == false
+        && request.resource.data.approved == true
         && request.resource.data.countryCodes is list
         && request.resource.data.countryCodes.size() == 0
         && absentOrValidAvatar(request.resource.data)

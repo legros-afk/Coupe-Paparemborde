@@ -12,7 +12,7 @@ The starting pair is a default, not a limit. **Changer de maillot** lets the rev
 
 Sources: the local fixture file determines membership; `countries.js` supplies French names and flags. Colour choices are illustrative home rugby strips, not sampled artwork, licensed colour standards or confirmed 2027 designs. France and Ireland retain the original demo palette. Ink numbers distinguish England and Fiji whites, Australian gold, Romanian yellow and Argentina/Uruguay sky blues; New Zealand black uses white numbers and a cream edge. Stripes are reduced to secondary panels, notably Argentina and Japan.
 
-Flo: check the proposed white Zimbabwe, navy Hong Kong and USA, and burgundy Georgia against the intended home editions; confirm gold versus yellow and the red-shirt trims before release. Review initials too (Chile and Spain both use FER here; always retain the country name). No crest has been cleared for any team.
+Flo: check the proposed white Zimbabwe, navy Hong Kong and USA, and burgundy Georgia against the intended home editions; confirm gold versus yellow and the red-shirt trims before release. Review initials too: Chile uses CHI and Spain uses ESP. All 24 local prototype crests have been credited and browser-reviewed; production React integration and any wider usage clearance remain separate release decisions.
 
 ## One dressing-room decision at a time
 
@@ -29,7 +29,7 @@ At registration, show a complete player immediately. Tap a skin swatch, haircut 
 
 `users/{uid}.avatar` is an optional map, for example `{"v":1,"skin":2,"cut":"wave","hair":"ink","detail":"specs"}`. Require exactly these keys (`hasAll` and `hasOnly`), integer v = 1, integer skin 0–5, cut ∈ {wave, curls, crop, ponytail, bob, bare}, hair ∈ {ink, chestnut, gold, silver}, detail ∈ {none, specs, tape}. Freeze palette index order and keep the original option order stable; new cuts are additive and available without a gender field. Never accept SVG, URLs or arbitrary CSS. Unknown versions render the existing fallback. Reset by deleting the field, not by writing null.
 
-**Rules gate:** `firestore.rules` currently allows owner updates only to `prenom`, `nom`, `photoUrl`, `photoDriveId`. Add `avatar` to that diff allowlist; require absence or a valid map on create AND update, including around the admin branch. Keep UID, invite, `approved == false` on create, empty country list and privilege checks intact. Validate client-side too. Ship tested rules before enabling writes. No match or points writes from the renderer.
+**Rules gate:** `firestore.rules` currently allows owner updates only to `prenom`, `nom`, `photoUrl`, `photoDriveId`. Add `avatar` to that diff allowlist; require absence or a valid map on create AND update, including around the admin branch. Keep UID, invite, `approved == true` on create, empty country list and privilege checks intact. Validate client-side too. Ship tested rules before enabling writes. No match or points writes from the renderer.
 
 ## Venue backdrops · all 52 fixtures
 

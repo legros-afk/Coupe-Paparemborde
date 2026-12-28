@@ -19,8 +19,8 @@ async function authenticated(request, env, send) {
   const user = (await response.json()).users?.[0]
   if (!user?.localId || user.disabled) return false
 
-  // Registration creates a pending profile after Firestore validates the invite code.
-  // Reading it with the user's own token lets admin approval and Firestore rules agree.
+  // New registrations are approved immediately after Firestore validates the invite code.
+  // Legacy approved:false profiles remain blocked until an admin moderates them.
   const root = env.FIRESTORE_BASE || `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/databases/(default)/documents`
   const profileUrl = new URL(`${root.replace(/\/+$/, '')}/users/${encodeURIComponent(user.localId)}`)
   const profile = await send(profileUrl, {

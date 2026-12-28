@@ -21,6 +21,7 @@ function PrivateRoute({ children }) {
   const profile = useCurrentUser(user?.uid)
   if (loading) return <LoadingSpinner label="Chargement…" />
   if (!user) return <Navigate to="/login" replace />
+  // Only legacy profiles explicitly marked approved:false remain behind this page.
   if (profile?.approved === false) return <PendingApprovalPage />
   return children
 }

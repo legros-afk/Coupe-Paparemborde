@@ -2,7 +2,7 @@ import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { COLLECTION_USERS } from '../constants'
-import { parseAvatar } from './avatar'
+import { buildRegistrationProfile } from './registration.js'
 
 // Popup plutôt que redirect : signInWithRedirect échoue silencieusement sur
 // Safari/iOS (partitionnement des cookies tiers) quand authDomain n'est pas
@@ -12,22 +12,16 @@ export const googleProvider = new GoogleAuthProvider()
 async function createProfile(user, inviteCode, avatar) {
   const displayName = user.displayName ?? ''
   const parts       = displayName.split(' ')
-  const parsedAvatar = parseAvatar(avatar)
 
-  await setDoc(doc(db, COLLECTION_USERS, user.uid), {
-    uid:          user.uid,
-    prenom:       parts[0] ?? '',
-    nom:          parts.slice(1).join(' '),
-    email:        user.email ?? '',
-    photoUrl:     user.photoURL ?? '',
-    photoDriveId: '',
-    ...(parsedAvatar ? { avatar: parsedAvatar } : {}),
-    countryCodes: [],
-    isAdmin:      false,
-    approved:     false,
+  await setDoc(doc(db, COLLECTION_USERS, user.uid), buildRegistrationProfile({
+    uid:        user.uid,
+    prenom:     parts[0] ?? '',
+    nom:        parts.slice(1).join(' '),
+    email:      user.email ?? '',
+    photoUrl:   user.photoURL ?? '',
+    avatar,
     inviteCode,
-    createdAt:    Date.now(),
-  })
+  }))
 }
 
 // Page de connexion : réservé aux comptes ayant déjà un profil famille.

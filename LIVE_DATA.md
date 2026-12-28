@@ -13,7 +13,7 @@ Local implementation and verification are complete. Nothing has been pushed or d
 ## Browser behavior
 
 1. Set `VITE_LIVE_RELAY_URL=/` to enable the same-origin relay. If it is unset, live data is disabled and the existing manual app behavior remains.
-2. The client waits for the signed-in user's Firestore profile. Pending profiles produce status `pending` and zero live-token requests. Approval changes the profile to `approved: true` and starts the connection automatically.
+2. The client waits for the signed-in user's Firestore profile. New family-code registrations are immediately approved. Legacy profiles marked `approved: false` produce status `pending` and zero live-token requests; an admin moderation change to `approved: true` starts the connection automatically.
 3. The client uses `await user.getIdToken()` as the bearer token for REST and `POST /ws-ticket`, then connects to `/ws?ticket=...` with WSS in production.
 4. It subscribes to `live-scores:rugby` and to incidents for active matches. It pings every 30 seconds and reconnects with jittered exponential backoff capped at 30 seconds.
 5. Provider snapshots and dotted updates go through `routeProviderFrame()` and `applyMatchFrame()`. REST responses are already normalized and never enter the raw WebSocket reducer.
@@ -27,14 +27,15 @@ Local implementation and verification are complete. Nothing has been pushed or d
 - Admin reset writes null scores, `PLANIFIE`, both override flags as false, and removes `manualUpdatedAt`, allowing automatic data to resume.
 - Live incidents are normalized and indexed by match and stable incident ID. No tackle identities or unsupported events are inferred.
 
-## Manual family approval
+## Family-code registration
 
-- Registration still requires the invite code, then creates `approved: false`.
-- The admin Members tab lists pending joiners and provides an Approve button. Pending users are excluded from rankings and draws through the shared users hook.
-- Pending users see a waiting page with a sign-out action. Approval updates the page automatically without a refresh.
-- Firestore rules allow pending users to read only their own profile. Matches, chat, rankings and live relay access require approval.
-- Existing profiles without an `approved` field are treated as legacy approved profiles. New creates must explicitly set `approved: false`; self-approval is denied.
-- The relay verifies Firebase Auth and reads `users/<uid>` using the same user token on every REST and ticket-issuing request, including cache hits. Approved and legacy profiles pass; pending or missing profiles fail closed. WebSocket upgrades use a 60-second ticket, and the React client closes its socket when approval is revoked. No family UID list is needed.
+- Registration requires the invite code and creates `approved: true`, so valid new members can enter immediately.
+- Email and Google registration share `buildRegistrationProfile()`; unit tests enforce the approved, non-admin, empty-country payload.
+- The admin Members tab no longer contains a pending-joiners or approval workflow.
+- Legacy profiles explicitly marked `approved: false` remain blocked and can still be moderated by an admin through Firestore. They are never silently approved by this change.
+- Firestore rules reject new creates with `approved: false`, a missing approval field, a wrong invite code or elevated privileges. Owner self-approval remains denied.
+- Existing profiles without an `approved` field are treated as legacy approved profiles.
+- The relay verifies Firebase Auth and reads `users/<uid>` using the same user token on every REST and ticket-issuing request, including cache hits. Approved and legacy profiles pass; legacy pending or missing profiles fail closed. WebSocket upgrades use a 60-second ticket, and the React client closes its socket when access is revoked. No family UID list is needed.
 
 ## Relay security
 
@@ -43,7 +44,7 @@ Local implementation and verification are complete. Nothing has been pushed or d
 - Never enable URL or subrequest logging for tickets or upstream query strings.
 - `FIREBASE_AUTH_BASE`, `FIRESTORE_BASE`, `SPORTSAPI_BASE`, and `SPORTSAPI_WS_URL` are optional local mock overrides only. Use dummy bindings with mocks, never production credentials.
 
-## Verified locally
+## Previous live-data verification
 
 - `npm test`: 34/34 passing, including same-origin routes, pending rejection, legacy compatibility, and approval checks on cache hits.
 - `npm run build`: successful. The main bundle is about 815 kB and still needs code-splitting.
@@ -51,9 +52,18 @@ Local implementation and verification are complete. Nothing has been pushed or d
 - Playwright Chromium: pending status made zero token requests, the waiting page and sign-out handler rendered, approval automatically changed the provider to `live`, and 36 matches plus 32 incidents loaded with no page errors.
 - Firestore emulator: pending registration, self-approval denial, missing-approval denial, wrong-invite denial, pending read/chat denial, legacy access, admin approval read-back, approved access, and revocation all passed. Existing live-score and country-draw rule tests also passed.
 
+## Family-code milestone verification
+
+- `npm test`: 65/65 passing, including the shared registration payload contract.
+- `npm run build`: successful; the existing bundle-size and Browserslist warnings remain.
+- Firestore emulator: valid invite creates an approved profile with immediate match, users and chat access; pending or missing approval, wrong invite and privilege escalation are denied. Legacy blocked profiles remain blocked, while admin moderation and revocation still work.
+- Clean emulator regressions: avatar, live-score and country-draw suites all pass.
+- Playwright Chromium: email and Google payloads are immediately approved, admin approval UI is absent, legacy pending copy remains clear, and all avatar, inclusive-avatar, duel, venue, kit and release-browser suites pass without page errors.
+- axe-core: zero violations across the scanned routes, themes and dialogs. SVG contrast remainders are covered by unit tests and visual review.
+
 ## Remaining production steps
 
 1. Rotate the temporary API key when home. Configure real `SPORTSAPI_KEY` and a random `SESSION_SECRET` as Worker secrets, plus public `FIREBASE_WEB_API_KEY` and `FIREBASE_PROJECT_ID`.
-2. Build with `VITE_LIVE_RELAY_URL=/` and coordinate the app, Firestore rules, and Worker release so new registrations and approval enforcement stay consistent.
+2. Build with `VITE_LIVE_RELAY_URL=/` and coordinate the app, Firestore rules, and Worker release so family-code registration and legacy moderation stay consistent.
 3. Obtain explicit approval before pushing or deploying.
-4. After deployment, verify an existing legacy member, a new pending joiner, admin approval and revocation, real upstream envelopes and heartbeat behavior, REST quota consumption, and admin score overrides.
+4. After deployment, verify an existing legacy member, immediate access for a valid new family-code joiner, continued rejection of a wrong code and any legacy blocked profile, real upstream envelopes and heartbeat behavior, REST quota consumption, and admin score overrides.
