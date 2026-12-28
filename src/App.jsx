@@ -1,20 +1,22 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import ThemeToggle from './components/ThemeToggle'
 import NavBar from './components/NavBar'
 import { useSwipeNav } from './hooks/useSwipeNav'
-import LoginPage    from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
-import DashboardPage from './pages/DashboardPage'
-import MatchesPage   from './pages/MatchesPage'
-import RankingPage   from './pages/RankingPage'
-import ChatPage      from './pages/ChatPage'
-import ProfilePage   from './pages/ProfilePage'
-import AdminPage     from './pages/AdminPage'
 import LoadingSpinner from './components/LoadingSpinner'
 import SourceAttribution from './components/SourceAttribution'
-import PendingApprovalPage from './pages/PendingApprovalPage'
 import { useCurrentUser } from './hooks/useCurrentUser'
+
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const MatchesPage = lazy(() => import('./pages/MatchesPage'))
+const RankingPage = lazy(() => import('./pages/RankingPage'))
+const ChatPage = lazy(() => import('./pages/ChatPage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const AdminPage = lazy(() => import('./pages/AdminPage'))
+const PendingApprovalPage = lazy(() => import('./pages/PendingApprovalPage'))
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
@@ -50,33 +52,35 @@ function AppLayout({ children }) {
 
 export default function App() {
   return (
-    <Routes>
-      {/* Public */}
-      <Route path="/login"    element={<PublicRoute><LoginPage /></PublicRoute>} />
-      <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
+    <Suspense fallback={<LoadingSpinner label="Chargement…" />}>
+      <Routes>
+        {/* Public */}
+        <Route path="/login"    element={<PublicRoute><LoginPage /></PublicRoute>} />
+        <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
 
-      {/* Private */}
-      <Route path="/dashboard" element={
-        <PrivateRoute><AppLayout><DashboardPage /></AppLayout></PrivateRoute>
-      } />
-      <Route path="/matchs" element={
-        <PrivateRoute><AppLayout><MatchesPage /></AppLayout></PrivateRoute>
-      } />
-      <Route path="/classement" element={
-        <PrivateRoute><AppLayout><RankingPage /></AppLayout></PrivateRoute>
-      } />
-      <Route path="/chat/:salonId" element={
-        <PrivateRoute><ChatPage /></PrivateRoute>
-      } />
-      <Route path="/profil" element={
-        <PrivateRoute><AppLayout><ProfilePage /></AppLayout></PrivateRoute>
-      } />
-      <Route path="/admin" element={
-        <PrivateRoute><AdminPage /></PrivateRoute>
-      } />
+        {/* Private */}
+        <Route path="/dashboard" element={
+          <PrivateRoute><AppLayout><DashboardPage /></AppLayout></PrivateRoute>
+        } />
+        <Route path="/matchs" element={
+          <PrivateRoute><AppLayout><MatchesPage /></AppLayout></PrivateRoute>
+        } />
+        <Route path="/classement" element={
+          <PrivateRoute><AppLayout><RankingPage /></AppLayout></PrivateRoute>
+        } />
+        <Route path="/chat/:salonId" element={
+          <PrivateRoute><ChatPage /></PrivateRoute>
+        } />
+        <Route path="/profil" element={
+          <PrivateRoute><AppLayout><ProfilePage /></AppLayout></PrivateRoute>
+        } />
+        <Route path="/admin" element={
+          <PrivateRoute><AdminPage /></PrivateRoute>
+        } />
 
-      {/* Default */}
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
+        {/* Default */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </Suspense>
   )
 }
