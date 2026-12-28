@@ -61,9 +61,18 @@ Local implementation and verification are complete. Nothing has been pushed or d
 - Playwright Chromium: email and Google payloads are immediately approved, admin approval UI is absent, legacy pending copy remains clear, and all avatar, inclusive-avatar, duel, venue, kit and release-browser suites pass without page errors.
 - axe-core: zero violations across the scanned routes, themes and dialogs. SVG contrast remainders are covered by unit tests and visual review.
 
+## Release candidate verification (2026-12-28)
+
+- `npm test`: 71/71 passing. Production build has no chunk-size or Browserslist warnings. Lazy routes reduce the entry bundle to 23.72 kB; the largest chunk is Firestore at 384.94 kB.
+- Production QA with dummy values confirmed that Login and Register load only their own route chunks. A second build used the real public Firebase web config with external requests blocked.
+- Firebase CLI read-only access confirmed active project `gy2026` and the documented web app. Its public config is stored only in gitignored `.env.local` and `.dev.vars`. A local `SESSION_SECRET` was generated without printing it. `SPORTSAPI_KEY` remains unset and `VITE_LIVE_RELAY_URL` remains disabled locally.
+- The emulator rules file is byte-identical to `firestore.rules`. Clean family-code, avatar, live-score and country-draw suites pass. The older manual-approval suite is superseded because it expects new pending registrations, now intentionally forbidden.
+- All 24 local crests are integrated with fallbacks and attribution. Their private-family-use restriction still requires separate approval before any deployment.
+- Release audit: the local branch is 34 commits ahead of `origin/web`, and https://rwc.figaroprojects.com returns 200. Worker secret listing is blocked because the Wrangler OAuth login expired on 2026-11-24; Flo must reauthenticate interactively before secret commands.
+
 ## Remaining production steps
 
-1. Rotate the temporary API key when home. Configure real `SPORTSAPI_KEY` and a random `SESSION_SECRET` as Worker secrets, plus public `FIREBASE_WEB_API_KEY` and `FIREBASE_PROJECT_ID`.
+1. Rotate the temporary SportsAPI Pro key when home. Add the rotated `SPORTSAPI_KEY` to gitignored `.dev.vars` and as a Worker secret. Configure independent production `SESSION_SECRET`, `FIREBASE_WEB_API_KEY`, and `FIREBASE_PROJECT_ID` bindings. Never print or commit the SportsAPI key or session secret.
 2. Build with `VITE_LIVE_RELAY_URL=/` and coordinate the app, Firestore rules, and Worker release so family-code registration and legacy moderation stay consistent.
-3. Obtain explicit approval before pushing or deploying.
+3. Obtain explicit approval before pushing or deploying, including separate approval for the crest assets.
 4. After deployment, verify an existing legacy member, immediate access for a valid new family-code joiner, continued rejection of a wrong code and any legacy blocked profile, real upstream envelopes and heartbeat behavior, REST quota consumption, and admin score overrides.
