@@ -67,8 +67,8 @@ export default function ChatPage() {
   }
 
   return (
-    // 60px de NavBar + safe-area (barre home iPhone) — sinon l'input passe dessous
-    <div className="flex flex-col" style={{ height: 'calc(100dvh - 60px - env(safe-area-inset-bottom))' }}>
+    // Hauteur partagée avec NavBar, safe-area iPhone comprise.
+    <div className="flex flex-col" style={{ height: 'calc(100dvh - var(--bottom-nav-height))' }}>
       {/* Header */}
       <div className="bg-orange-rwc px-4 pt-12 pb-4 flex-shrink-0">
         <div className="flex items-center gap-3">

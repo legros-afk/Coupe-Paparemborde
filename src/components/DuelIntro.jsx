@@ -2,7 +2,7 @@ import { PHASES } from '../constants'
 import useNativeDialog from '../hooks/useNativeDialog'
 import DuelScene from './DuelScene'
 
-// Only called by an intentional card click, never during render or route loading.
+// Only called by an intentional match-chat action, never during render or route loading.
 export function claimIntro(id, won) {
   if (!id) return false
   const key = `coupe-${won ? 'victory' : 'duel'}:${id}`

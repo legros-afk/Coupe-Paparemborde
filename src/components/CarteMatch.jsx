@@ -4,6 +4,7 @@ import StatutBadge from './StatutBadge'
 import Flag from './Flag'
 import DuelIcon from './DuelIcon'
 import DuelScene from './DuelScene'
+import Icon from './Icon'
 import { canShowDuel } from '../utils/duelState'
 import { nom } from '../data/countries'
 import { PHASES } from '../constants'
@@ -44,13 +45,11 @@ export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
   const showDuel = canShowDuel(homeUser, awayUser) && match.duel
   const phase = PHASES[match.phase] ?? PHASES.PHASE_DE_POULES
   const clickable = !!onClick && isDuel
-  const Card = clickable ? 'button' : 'article'
   const scored = ['TERMINE', 'EN_COURS'].includes(match.statut)
 
   return (
     <>
-      <Card type={clickable ? 'button' : undefined} onClick={clickable ? openChat : undefined}
-        className={`panel w-full p-4 text-center transition duration-200 ${isDuel ? 'border-orange-rwc' : ''}`}>
+      <article data-match-id={match.id} className={`panel w-full p-4 text-center transition duration-200 ${isDuel ? 'border-orange-rwc' : ''}`}>
         <span className="flex items-center justify-between gap-1 mb-3 text-xs font-semibold">
           <span className="flex gap-2 items-center text-left">
             <span aria-hidden="true" className={`w-2 h-4 skew-x-[-15deg] shrink-0 ${phase.color}`} />
@@ -71,11 +70,19 @@ export default function CarteMatch({ match, homeUser, awayUser, onClick }) {
         {match.stade && <span className="block mt-3 text-xs">{match.stade}{match.ville ? `, ${match.ville}` : ''}</span>}
         {showDuel && <DuelScene match={match} home={homeUser} away={awayUser} compact />}
         {isDuel && (
-          <span className="block border-t border-dashed border-creme-mid mt-3 pt-3 text-xs font-bold text-orange-dark">
-            <DuelIcon /> Duel familial {clickable && '· Ouvrir le chat →'}
-          </span>
+          <div className="border-t border-dashed border-creme-mid mt-3 pt-3">
+            <span className="flex items-center justify-center gap-1 text-xs font-bold text-orange-dark">
+              <DuelIcon /> Duel familial
+            </span>
+            {clickable && (
+              <button type="button" onClick={openChat}
+                className="action mt-3 w-full bg-teal-light text-warm-black">
+                <Icon name="chat" /> Ouvrir le chat du match
+              </button>
+            )}
+          </div>
         )}
-      </Card>
+      </article>
       {intro && <DuelIntro {...intro} onDismiss={() => setIntro(null)} />}
     </>
   )

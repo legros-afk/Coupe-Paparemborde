@@ -9,6 +9,7 @@ import Flag from '../components/Flag'
 import { nom } from '../data/countries'
 import { buildCodeToUser, computeStandings, userCountries } from '../utils/standings'
 import LoadingSpinner from '../components/LoadingSpinner'
+import { selectDashboardMatches } from '../utils/dashboardMatches'
 
 import Icon from '../components/Icon'
 
@@ -24,13 +25,7 @@ export default function DashboardPage() {
   const me           = standings.find(u => u.uid === user?.uid)
   const mesPays      = userCountries(profile)
 
-  const duels = allMatches.filter(
-    m => codeVersUser[m.homeTeamCode] || codeVersUser[m.awayTeamCode]
-  )
-
-  const upcoming = allMatches
-    .filter(m => m.statut !== 'TERMINE')
-    .slice(0, 5)
+  const { visibleDuels, upcoming } = selectDashboardMatches(allMatches, codeVersUser)
 
   const top5 = standings.slice(0, 5)
 
@@ -77,13 +72,13 @@ export default function DashboardPage() {
         </div>
 
         {/* Duels */}
-        {duels.length > 0 && (
+        {visibleDuels.length > 0 && (
           <section>
             <div className="flex items-center gap-2 mb-3">
               <h2 className="text-xl tracking-tight font-extrabold text-warm-black">Duels familiaux</h2>
             </div>
             <div className="flex flex-col gap-3">
-              {duels.slice(0, 3).map(m => (
+              {visibleDuels.map(m => (
                 <CarteMatch key={m.id} match={m}
                   homeUser={codeVersUser[m.homeTeamCode]}
                   awayUser={codeVersUser[m.awayTeamCode]}

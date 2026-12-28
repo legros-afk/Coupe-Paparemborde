@@ -47,7 +47,7 @@ export default function AdminPage() {
   ]
 
   return (
-    <div className="flex flex-col" style={{ height: 'calc(100dvh - 60px - env(safe-area-inset-bottom))' }}>
+    <div className="flex flex-col" style={{ height: 'calc(100dvh - var(--bottom-nav-height))' }}>
       {/* Header */}
       <div className="bg-orange-rwc px-4 pt-12 pb-0 flex-shrink-0">
         <h1 className="text-base font-bold text-white mb-3">⚙️ Administration</h1>

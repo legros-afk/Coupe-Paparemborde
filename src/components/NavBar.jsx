@@ -25,7 +25,7 @@ export default function NavBar() {
   return (
     <nav aria-label="Navigation principale" className="fixed bottom-0 left-0 right-0 bg-creme-light border-t border-creme-mid shadow-lg z-50"
          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <div className="max-w-lg mx-auto flex p-1">
+      <div className="max-w-lg mx-auto flex h-16 p-1">
         {allLinks.map(({ to, icon, label }) => (
           <NavLink
             key={to}
