@@ -1,16 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { signOut } from 'firebase/auth'
+import { deleteField, doc, updateDoc } from 'firebase/firestore'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCurrentUser } from '../hooks/useCurrentUser'
 import { useUsers } from '../hooks/useUsers'
 import { useMatches } from '../hooks/useMatches'
 import PhotoProfil from '../components/PhotoProfil'
+import AvatarCreator from '../components/AvatarCreator'
 import Flag from '../components/Flag'
 import { nom } from '../data/countries'
-import { PHASES } from '../constants'
-import { auth } from '../firebase'
+import { PHASES, COLLECTION_USERS } from '../constants'
+import { auth, db } from '../firebase'
 import { computeStandings, userCountries } from '../utils/standings'
+import { DEFAULT_AVATAR, parseAvatar } from '../utils/avatar'
 
 export default function ProfilePage() {
   const navigate    = useNavigate()
@@ -19,6 +22,47 @@ export default function ProfilePage() {
   const allUsers    = useUsers()
   const { matches } = useMatches()
   const [confirm, setConfirm] = useState(false)
+  const storedAvatar = parseAvatar(profile?.avatar)
+  const storedAvatarKey = storedAvatar ? JSON.stringify(storedAvatar) : ''
+  const [avatarDraft, setAvatarDraft] = useState({ ...DEFAULT_AVATAR })
+  const [avatarSaving, setAvatarSaving] = useState(false)
+  const [avatarMessage, setAvatarMessage] = useState('')
+  const [avatarError, setAvatarError] = useState('')
+
+  useEffect(() => {
+    setAvatarDraft(storedAvatar ? { ...storedAvatar } : { ...DEFAULT_AVATAR })
+  }, [profile?.uid, storedAvatarKey])
+
+  async function saveAvatar() {
+    const parsed = parseAvatar(avatarDraft)
+    if (!parsed || avatarSaving) return
+    setAvatarSaving(true)
+    setAvatarError('')
+    setAvatarMessage('')
+    try {
+      await updateDoc(doc(db, COLLECTION_USERS, profile.uid), { avatar: parsed })
+      setAvatarMessage('Avatar enregistré.')
+    } catch {
+      setAvatarError('Impossible d’enregistrer l’avatar. Réessaie.')
+    } finally {
+      setAvatarSaving(false)
+    }
+  }
+
+  async function resetAvatar() {
+    if (avatarSaving) return
+    setAvatarSaving(true)
+    setAvatarError('')
+    setAvatarMessage('')
+    try {
+      await updateDoc(doc(db, COLLECTION_USERS, profile.uid), { avatar: deleteField() })
+      setAvatarMessage('Avatar BD retiré. Ta photo ou tes initiales sont de nouveau affichées.')
+    } catch {
+      setAvatarError('Impossible de retirer l’avatar. Réessaie.')
+    } finally {
+      setAvatarSaving(false)
+    }
+  }
 
   async function handleLogout() {
     await signOut(auth)
@@ -44,12 +88,31 @@ export default function ProfilePage() {
       <div className="px-4 py-4 flex flex-col gap-4">
         {/* Identity */}
         <div className="bg-orange-rwc/10 rounded-2xl p-5 flex flex-col items-center gap-3">
-          <PhotoProfil url={profile.photoUrl} prenom={profile.prenom} size={88} />
+          <PhotoProfil url={profile.photoUrl} prenom={profile.prenom} avatar={profile.avatar} teamCode={mesPays[0]} size={88} />
           <div className="text-center">
             <p className="text-xl font-bold text-warm-black">{profile.prenom} {profile.nom}</p>
             <p className="text-sm text-warm-gray mt-0.5">{profile.email}</p>
           </div>
         </div>
+
+        {/* BD avatar */}
+        <section className="bg-white rounded-2xl p-4 shadow-sm" aria-label="Avatar BD">
+          <AvatarCreator value={avatarDraft} onChange={setAvatarDraft} teamCode={mesPays[0]} disabled={avatarSaving} />
+          <div className="flex gap-2 mt-3">
+            <button type="button" onClick={saveAvatar} disabled={avatarSaving || !parseAvatar(avatarDraft)}
+              className="flex-1 min-h-11 bg-orange-rwc text-white rounded-xl text-sm font-bold disabled:opacity-50">
+              {avatarSaving ? '…' : storedAvatar ? 'Enregistrer les modifications' : 'Créer mon avatar'}
+            </button>
+            {profile.avatar !== undefined && (
+              <button type="button" onClick={resetAvatar} disabled={avatarSaving}
+                className="min-h-11 px-3 border border-gray-200 rounded-xl text-xs font-bold text-warm-gray disabled:opacity-50">
+                Retirer
+              </button>
+            )}
+          </div>
+          {avatarMessage && <p role="status" className="text-sm text-teal-rwc font-semibold mt-3">{avatarMessage}</p>}
+          {avatarError && <p role="alert" className="text-sm text-red-700 mt-3">{avatarError}</p>}
+        </section>
 
         {/* Countries */}
         {mesPays.length > 0 ? (

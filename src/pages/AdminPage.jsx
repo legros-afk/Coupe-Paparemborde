@@ -163,7 +163,7 @@ function OngletMembres() {
           </div>
           {pending.map(member => (
             <div key={member.uid} className="bg-white rounded-xl px-3 py-3 flex items-center gap-3 shadow-sm">
-              <PhotoProfil url={member.photoUrl} prenom={member.prenom} size={40} />
+              <PhotoProfil url={member.photoUrl} prenom={member.prenom} avatar={member.avatar} teamCode={member.countryCodes?.[0]} size={40} />
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-sm text-warm-black truncate">{member.prenom} {member.nom}</p>
                 <p className="text-xs text-warm-gray truncate">{member.email}</p>
@@ -241,7 +241,7 @@ function OngletMembres() {
 
       {standings.map(u => (
         <div key={u.uid} className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm">
-          <PhotoProfil url={u.photoUrl} prenom={u.prenom} size={40} />
+          <PhotoProfil url={u.photoUrl} prenom={u.prenom} avatar={u.avatar} teamCode={u.countryCodes?.[0]} size={40} />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-sm text-warm-black truncate">{u.prenom} {u.nom}</p>
             <p className="text-xs text-warm-gray truncate">{u.email}</p>

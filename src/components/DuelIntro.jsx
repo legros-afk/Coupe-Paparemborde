@@ -20,7 +20,7 @@ export function claimIntro(id, won) {
 function Player({ user, code, away }) {
   return (
     <div className={`fighter ${away ? 'challenger' : ''}`}>
-      <PhotoProfil prenom={user.prenom} url={user.photoUrl} size={76} />
+      <PhotoProfil prenom={user.prenom} url={user.photoUrl} avatar={user.avatar} teamCode={code} size={76} />
       <strong className="text-xl italic font-black truncate w-full">{user.prenom}</strong>
       <div className="h-14 grid place-items-center">
         <Flag code={code} width={70} className="max-h-14 object-contain" />

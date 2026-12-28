@@ -103,12 +103,13 @@ export default function ChatPage() {
           : messages.length === 0
             ? <p className="text-center text-warm-gray py-8">💬 Soyez le premier à écrire !</p>
             : messages.map(msg => {
-                const isMe = msg.userId === user?.uid
-                return (
+              const isMe = msg.userId === user?.uid
+              const sender = allUsers.find(member => member.uid === msg.userId)
+              return (
                   <div key={msg.id}
                     className={`flex items-end gap-2 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
                     {!isMe && (
-                      <PhotoProfil url={msg.userPhotoUrl} prenom={msg.userName} size={32} />
+                      <PhotoProfil url={msg.userPhotoUrl} prenom={msg.userName} avatar={sender?.avatar} teamCode={sender?.countryCodes?.[0]} size={32} />
                     )}
                     <div className={`max-w-[75%] flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                       {!isMe && (

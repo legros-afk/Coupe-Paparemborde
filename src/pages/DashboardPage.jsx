@@ -50,7 +50,7 @@ export default function DashboardPage() {
       <div className="relative px-4 -mt-7 flex flex-col gap-5">
         {/* User card */}
         <div className="panel p-4 flex items-center gap-3 break-words">
-          <PhotoProfil url={profile.photoUrl} prenom={profile.prenom} size={56} />
+          <PhotoProfil url={profile.photoUrl} prenom={profile.prenom} avatar={profile.avatar} teamCode={mesPays[0]} size={56} />
           <div className="flex-1 min-w-0">
             <p className="font-bold text-warm-black">Bonjour, {profile.prenom} !</p>
             {mesPays.length > 0
@@ -128,7 +128,7 @@ export default function DashboardPage() {
                   <span className="rounded-full bg-creme w-7 h-7 text-center font-black leading-7 shrink-0">
                     {i + 1}
                   </span>
-                  <PhotoProfil url={u.photoUrl} prenom={u.prenom} size={38} />
+                  <PhotoProfil url={u.photoUrl} prenom={u.prenom} avatar={u.avatar} teamCode={u.countryCodes?.[0]} size={38} />
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm text-warm-black truncate">{u.prenom} {u.nom}</p>
                     {userCountries(u).length > 0 && (

@@ -31,7 +31,7 @@ export default function RankingPage() {
               <span className="text-xl w-7 text-center flex-shrink-0">
                 {i < 3 ? MEDALS[i] : `${i + 1}`}
               </span>
-              <PhotoProfil url={u.photoUrl} prenom={u.prenom} size={38} />
+              <PhotoProfil url={u.photoUrl} prenom={u.prenom} avatar={u.avatar} teamCode={u.countryCodes?.[0]} size={38} />
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-sm text-warm-black truncate">{u.prenom} {u.nom}</p>
                 {userCountries(u).length > 0 && (

@@ -5,6 +5,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { auth, db } from '../firebase'
 import { COLLECTION_USERS } from '../constants'
 import { signInWithGoogleRegister } from '../utils/googleAuth'
+import AvatarCreator from '../components/AvatarCreator'
+import { DEFAULT_AVATAR, parseAvatar } from '../utils/avatar'
 
 function translateError(code) {
   switch (code) {
@@ -31,6 +33,8 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false)
 
   const [loadingGoogle, setLoadingGoogle] = useState(false)
+  const [avatar, setAvatar] = useState({ ...DEFAULT_AVATAR })
+  const [avatarSkipped, setAvatarSkipped] = useState(false)
   const canSubmit = prenom && nom && email && mdp.length >= 6 && codeFamille.trim() && !loading
 
   async function handleGoogle() {
@@ -41,7 +45,7 @@ export default function RegisterPage() {
     setError(null)
     setLoadingGoogle(true)
     try {
-      await signInWithGoogleRegister(auth, codeFamille.trim())
+      await signInWithGoogleRegister(auth, codeFamille.trim(), avatarSkipped ? null : parseAvatar(avatar))
       navigate('/dashboard')
     } catch (err) {
       const msg = translateError(err.code)
@@ -59,9 +63,11 @@ export default function RegisterPage() {
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, mdp)
       try {
+        const savedAvatar = avatarSkipped ? null : parseAvatar(avatar)
         await setDoc(doc(db, COLLECTION_USERS, cred.user.uid), {
           uid: cred.user.uid, prenom, nom, email,
           photoUrl: '', photoDriveId: '',
+          ...(savedAvatar ? { avatar: savedAvatar } : {}),
           countryCodes: [], isAdmin: false, approved: false,
           inviteCode: codeFamille.trim(),
           createdAt: Date.now(),
@@ -102,6 +108,23 @@ export default function RegisterPage() {
             <input type="text" value={codeFamille} onChange={e => setCodeFamille(e.target.value)}
               className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
               placeholder="Demandez-le sur le groupe WhatsApp 😉" required />
+          </div>
+
+          {/* Avatar BD facultatif, commun aux inscriptions e-mail et Google */}
+          <div className="mb-4 flex flex-col gap-2">
+            {!avatarSkipped ? (
+              <AvatarCreator value={avatar} onChange={setAvatar} disabled={loading || loadingGoogle} />
+            ) : (
+              <div className="rounded-2xl border border-gray-200 bg-creme-light p-4 text-sm text-warm-gray">
+                Avatar BD ignoré. Ta photo Google ou tes initiales seront utilisées.
+              </div>
+            )}
+            <button type="button" onClick={() => setAvatarSkipped(current => !current)}
+              disabled={loading || loadingGoogle}
+              className="min-h-11 rounded-xl border border-gray-200 bg-white text-xs font-bold text-warm-gray disabled:opacity-50">
+              {avatarSkipped ? 'Afficher mon avatar BD' : 'Passer pour l’instant'}
+            </button>
+            <p className="text-xs text-warm-gray text-center">Facultatif : tu pourras le modifier dans Mon profil.</p>
           </div>
 
           {/* Google button */}
