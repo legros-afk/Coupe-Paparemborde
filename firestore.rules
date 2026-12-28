@@ -24,9 +24,24 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
+    function validAvatar(avatar) {
+      return avatar is map
+        && avatar.keys().hasAll(['v', 'skin', 'cut', 'hair', 'detail'])
+        && avatar.keys().hasOnly(['v', 'skin', 'cut', 'hair', 'detail'])
+        && avatar.v is int && avatar.v == 1
+        && avatar.skin is int && avatar.skin >= 0 && avatar.skin <= 5
+        && avatar.cut is string && avatar.cut in ['wave', 'curls', 'crop', 'bare']
+        && avatar.hair is string && avatar.hair in ['ink', 'chestnut', 'gold', 'silver']
+        && avatar.detail is string && avatar.detail in ['none', 'specs', 'tape'];
+    }
+
+    function absentOrValidAvatar(data) {
+      return !('avatar' in data) || validAvatar(data.avatar);
+    }
+
     // Users : un membre approuvé lit les profils, un pending lit seulement le sien.
     // Création : code famille valide et approved == false obligatoire.
-    // Seul un admin peut approuver, refuser ou attribuer les pays et rôles.
+    // Avatar facultatif mais strict. Seul un admin peut approuver ou attribuer pays et rôles.
     match /users/{userId} {
       allow read:   if isApproved() || (isSignedIn() && request.auth.uid == userId);
       allow create: if isSignedIn() && request.auth.uid == userId
@@ -34,11 +49,12 @@ service cloud.firestore {
         && request.resource.data.approved == false
         && request.resource.data.countryCodes is list
         && request.resource.data.countryCodes.size() == 0
+        && absentOrValidAvatar(request.resource.data)
         && request.resource.data.inviteCode == get(/databases/$(database)/documents/config/registration).data.inviteCode;
-      allow update: if isAdmin()
+      allow update: if absentOrValidAvatar(request.resource.data) && (isAdmin()
         || (isSignedIn() && request.auth.uid == userId
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['prenom', 'nom', 'photoUrl', 'photoDriveId']));
+                 .hasOnly(['prenom', 'nom', 'photoUrl', 'photoDriveId', 'avatar'])));
     }
 
     // Matches : lecture réservée aux membres approuvés, écriture admin.

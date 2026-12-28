@@ -25,7 +25,7 @@ At registration, show a complete player immediately. Tap a skin swatch, haircut,
 - Full time: winner takes a lap with the ball, both players smiling. Draw: shared pass. Keep the score visible. Initial load, corrections and reconnects settle directly to the current pose, no replay.
 - One 300 ms spring per update, no camera shake, looping, flashing or autoplay sound. Reduced motion swaps poses instantly. Announce the score and result once in a polite live region; keep names, country and numbers as text, art decorative. Keyboard focus, 44 px targets, labelled choices and selected outlines in both themes. No colour-only status. Let people dismiss the scene without missing a score.
 
-## Proposed contract · not enabled
+## Contract v1 · rules enforced
 
 `users/{uid}.avatar` is an optional map, for example `{"v":1,"skin":2,"cut":"wave","hair":"ink","detail":"specs"}`. Require exactly these keys (`hasAll` and `hasOnly`), integer v = 1, integer skin 0–5, cut ∈ {wave, curls, crop, bare}, hair ∈ {ink, chestnut, gold, silver}, detail ∈ {none, specs, tape}. Freeze palette index order. Never accept SVG, URLs or arbitrary CSS. Unknown versions render the existing fallback. Reset by deleting the field, not by writing null.
 
