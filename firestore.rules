@@ -30,7 +30,7 @@ service cloud.firestore {
         && avatar.keys().hasOnly(['v', 'skin', 'cut', 'hair', 'detail'])
         && avatar.v is int && avatar.v == 1
         && avatar.skin is int && avatar.skin >= 0 && avatar.skin <= 5
-        && avatar.cut is string && avatar.cut in ['wave', 'curls', 'crop', 'bare']
+        && avatar.cut is string && avatar.cut in ['wave', 'curls', 'crop', 'ponytail', 'bob', 'bare']
         && avatar.hair is string && avatar.hair in ['ink', 'chestnut', 'gold', 'silver']
         && avatar.detail is string && avatar.detail in ['none', 'specs', 'tape'];
     }

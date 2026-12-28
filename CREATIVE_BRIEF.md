@@ -16,7 +16,7 @@ Flo: check the proposed white Zimbabwe, navy Hong Kong and USA, and burgundy Geo
 
 ## One dressing-room decision at a time
 
-At registration, show a complete player immediately. Tap a skin swatch, haircut, hair colour and optional detail (round specs or cheek tape); no sliders, gender gate or uploads. Shuffle for inspiration. Allow skipping and later edits in Profile. Crop to face for small lists. Keep the photo/initials fallback for legacy members. Team kit and pose are temporary, not identity.
+At registration, show a complete player immediately. Tap a skin swatch, haircut (mèche, boucles, court, queue-de-cheval, carré or rasé), hair colour and optional detail (round specs or cheek tape); no sliders, gender gate or uploads. Shuffle for inspiration. Allow skipping and later edits in Profile. Crop to face for small lists. Keep the photo/initials fallback for legacy members. Team kit and pose are temporary, not identity.
 
 ## Choreography, not a second scoring system
 
@@ -27,6 +27,6 @@ At registration, show a complete player immediately. Tap a skin swatch, haircut,
 
 ## Contract v1 · rules enforced
 
-`users/{uid}.avatar` is an optional map, for example `{"v":1,"skin":2,"cut":"wave","hair":"ink","detail":"specs"}`. Require exactly these keys (`hasAll` and `hasOnly`), integer v = 1, integer skin 0–5, cut ∈ {wave, curls, crop, bare}, hair ∈ {ink, chestnut, gold, silver}, detail ∈ {none, specs, tape}. Freeze palette index order. Never accept SVG, URLs or arbitrary CSS. Unknown versions render the existing fallback. Reset by deleting the field, not by writing null.
+`users/{uid}.avatar` is an optional map, for example `{"v":1,"skin":2,"cut":"wave","hair":"ink","detail":"specs"}`. Require exactly these keys (`hasAll` and `hasOnly`), integer v = 1, integer skin 0–5, cut ∈ {wave, curls, crop, ponytail, bob, bare}, hair ∈ {ink, chestnut, gold, silver}, detail ∈ {none, specs, tape}. Freeze palette index order and keep the original option order stable; new cuts are additive and available without a gender field. Never accept SVG, URLs or arbitrary CSS. Unknown versions render the existing fallback. Reset by deleting the field, not by writing null.
 
 **Rules gate:** `firestore.rules` currently allows owner updates only to `prenom`, `nom`, `photoUrl`, `photoDriveId`. Add `avatar` to that diff allowlist; require absence or a valid map on create AND update, including around the admin branch. Keep UID, invite, `approved == false` on create, empty country list and privilege checks intact. Validate client-side too. Ship tested rules before enabling writes. No match or points writes from the renderer.

@@ -11,12 +11,13 @@ test('default avatar is a complete frozen v1 player', () => {
   assert.deepEqual(AVATAR_KEYS, ['v', 'skin', 'cut', 'hair', 'detail'])
 })
 
-test('palette and option order matches the reviewed prototype', () => {
+test('palette and option order remain stable with additive inclusive cuts', () => {
   assert.deepEqual(SKIN_TONES, ['#ffdfc5', '#f5bc91', '#db925d', '#ae6443', '#84462e', '#603627'])
-  assert.deepEqual(Object.keys(HAIR_CUTS), ['wave', 'curls', 'crop', 'bare'])
+  assert.deepEqual(Object.keys(HAIR_CUTS), ['wave', 'curls', 'crop', 'ponytail', 'bob', 'bare'])
   assert.deepEqual(Object.keys(HAIR_COLORS), ['ink', 'chestnut', 'gold', 'silver'])
   assert.deepEqual(AVATAR_DETAILS, ['none', 'specs', 'tape'])
   assert.deepEqual(AVATAR_GROUPS.skin.labels, ['Porcelaine', 'Pêche', 'Miel', 'Cuivre', 'Acajou', 'Ébène'])
+  assert.deepEqual(AVATAR_GROUPS.cut.labels, ['Mèche', 'Boucles', 'Court', 'Queue-de-cheval', 'Carré', 'Rasé'])
 })
 
 test('every documented option combination is accepted', () => {
@@ -25,6 +26,16 @@ test('every documented option combination is accepted', () => {
       for (const hair of AVATAR_GROUPS.hair.values)
         for (const detail of AVATAR_GROUPS.detail.values)
           assert.deepEqual(parseAvatar({ v: 1, skin, cut, hair, detail }), { v: 1, skin, cut, hair, detail })
+})
+
+test('inclusive cuts keep the exact v1 shape and are reachable by shuffle', () => {
+  for (const [cut, randomCut] of [['ponytail', 3.5 / 6], ['bob', 4.5 / 6]]) {
+    const randomValues = [0, randomCut, 0, 0]
+    const avatar = randomAvatar(() => randomValues.shift() ?? 0)
+    assert.equal(avatar.cut, cut)
+    assert.deepEqual(Object.keys(avatar), AVATAR_KEYS)
+    assert.deepEqual(parseAvatar(avatar), avatar)
+  }
 })
 
 test('non-maps and arrays are rejected', () => {

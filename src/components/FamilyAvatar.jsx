@@ -46,6 +46,7 @@ export default function FamilyAvatar({ avatar, teamCode = 'XV', faceOnly = false
       data-family-avatar="true"
       data-face-only={faceOnly ? 'true' : 'false'}
       data-pose={pose}
+      data-hair-cut={value.cut}
       data-flipped={flip ? 'true' : 'false'}
       viewBox={faceOnly ? '25 0 150 150' : celebrating || kicking ? '-10 0 220 300' : '0 0 200 300'}
       className={className}

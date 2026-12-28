@@ -15,6 +15,8 @@ export const HAIR_CUTS = Object.freeze({
   wave: 'M51 84Q32 52 59 37L49 25Q68 29 85 18L82 9Q110 16 120 28L134 18Q164 41 149 81L137 61Q116 65 99 46Q84 64 59 62Z',
   curls: 'M46 81Q24 70 39 54Q27 33 54 31Q54 10 77 19Q94 -2 113 18Q140 10 141 31Q165 30 158 52Q177 67 150 82L137 57Q119 68 109 52Q91 68 77 54Q64 67 56 59Z',
   crop: 'M48 83Q35 20 100 22Q161 20 152 83L138 56L64 53Z',
+  ponytail: 'M51 84Q32 52 59 37L49 25Q68 29 85 18L82 9Q110 16 120 28L134 18Q164 41 149 81L137 61Q116 65 99 46Q84 64 59 62Z M145 48Q172 50 166 82Q161 105 145 116Q154 88 139 70Z',
+  bob: 'M61 58Q80 66 98 49Q116 68 137 61L132 116Q143 128 153 116L155 91Q169 42 138 23Q100 -2 58 25Q28 42 45 91L47 116Q57 128 68 116Z',
   bare: '',
 })
 
@@ -32,7 +34,7 @@ export const AVATAR_GROUPS = Object.freeze({
   },
   cut: {
     label: 'Coupe',
-    labels: Object.freeze(['Mèche', 'Boucles', 'Court', 'Rasé']),
+    labels: Object.freeze(['Mèche', 'Boucles', 'Court', 'Queue-de-cheval', 'Carré', 'Rasé']),
     values: Object.freeze(Object.keys(HAIR_CUTS)),
   },
   hair: {

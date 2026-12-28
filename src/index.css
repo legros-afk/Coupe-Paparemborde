@@ -113,11 +113,12 @@
 }
 .draw-entry { animation: reveal 200ms ease-out; }
 
-.duel-spring {
-  transform-origin: center bottom;
-  animation: duel-spring 300ms cubic-bezier(.17,.85,.32,1.16) both;
+.duel-spring { transform-origin: center bottom; }
+.duel-kick-ball { transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .duel-spring { animation: duel-spring 300ms cubic-bezier(.17,.85,.32,1.16) both; }
+  .duel-kick-ball { animation: duel-kick 300ms ease-out both; }
 }
-.duel-kick-ball { animation: duel-kick 300ms ease-out both; }
 .duel-bubble {
   position: relative;
   display: inline-block;
