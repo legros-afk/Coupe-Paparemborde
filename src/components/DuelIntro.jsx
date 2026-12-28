@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
 import { PHASES } from '../constants'
+import useNativeDialog from '../hooks/useNativeDialog'
 import DuelScene from './DuelScene'
 
 // Only called by an intentional card click, never during render or route loading.
@@ -19,13 +19,7 @@ export function claimIntro(id, won) {
 
 export default function DuelIntro({ match, home, away, won, onFinish, onDismiss }) {
   const phase = PHASES[match.phase]
-  const dialog = useRef(null)
-
-  useEffect(() => {
-    const node = dialog.current
-    node.showModal()
-    return () => node.close()
-  }, [])
+  const dialog = useNativeDialog()
 
   function dismiss() {
     onDismiss()

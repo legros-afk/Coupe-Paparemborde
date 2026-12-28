@@ -17,6 +17,7 @@ import PhotoProfil from '../components/PhotoProfil'
 import Flag from '../components/Flag'
 import NavBar from '../components/NavBar'
 import LoadingSpinner from '../components/LoadingSpinner'
+import Modal from '../components/Modal'
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -50,11 +51,11 @@ export default function AdminPage() {
       {/* Header */}
       <div className="bg-orange-rwc px-4 pt-12 pb-0 flex-shrink-0">
         <h1 className="text-base font-bold text-white mb-3">⚙️ Administration</h1>
-        <div className="flex">
+        <div className="flex" role="group" aria-label="Sections administration">
           {tabs.map(t => (
-            <button key={t.key} onClick={() => setTab(t.key)}
+            <button key={t.key} onClick={() => setTab(t.key)} aria-pressed={tab === t.key}
               className={`flex-1 py-2 text-sm font-semibold transition-colors border-b-2 ${
-                tab === t.key ? 'border-white text-white' : 'border-transparent text-white/60'
+                tab === t.key ? 'border-white text-white' : 'border-transparent text-white'
               }`}>
               {t.label}
             </button>
@@ -150,7 +151,7 @@ function OngletMembres() {
   return (
     <div className="px-4 py-4 flex flex-col gap-3">
       {toast && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-warm-black text-white text-sm px-4 py-2 rounded-full z-50 shadow-lg">
+        <div role="status" aria-live="polite" className="fixed top-24 left-1/2 -translate-x-1/2 bg-warm-black text-white text-sm px-4 py-2 rounded-full z-50 shadow-lg">
           {toast}
         </div>
       )}
@@ -180,38 +181,37 @@ function OngletMembres() {
 
       {/* Attribution dialog */}
       {selected && (
-        <div className="fixed inset-0 bg-black/40 z-40 flex items-end justify-center" onClick={() => setSelected(null)}>
-          <div className="bg-white rounded-t-3xl w-full max-w-lg p-6 pb-8" onClick={e => e.stopPropagation()}>
-            <h2 className="font-bold text-warm-black mb-1">Attribuer des pays</h2>
-            <p className="text-sm text-warm-gray mb-4">
-              {selected.prenom} {selected.nom} · {codes.length} pays sélectionné(s)
-            </p>
-            <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto mb-4">
-              {PAYS.map(p => {
-                const owner = codeVersUser[p.code]
-                const taken = owner && owner.uid !== selected.uid
-                const on    = codes.includes(p.code)
-                return (
-                  <button key={p.code} onClick={() => !taken && toggleCode(p.code)} disabled={taken}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm border transition-colors ${
-                      on     ? 'border-orange-rwc bg-orange-50 text-orange-rwc font-semibold'
-                      : taken ? 'border-gray-100 bg-gray-50 text-warm-gray/50'
-                      :        'border-gray-100 bg-gray-50 text-warm-black'
-                    }`}>
-                    <Flag code={p.code} width={20} />
-                    <span className="truncate flex-1 text-left">{p.nom}</span>
-                    {on && <span>✓</span>}
-                    {taken && <span className="text-[10px] truncate">{owner.prenom}</span>}
-                  </button>
-                )
-              })}
-            </div>
-            <button onClick={attribuer} disabled={saving}
-              className="w-full bg-orange-rwc text-white font-semibold py-3 rounded-xl disabled:opacity-40">
-              {saving ? '…' : 'Enregistrer'}
-            </button>
+        <Modal labelledBy="attribution-title" onClose={() => setSelected(null)}>
+          <h2 id="attribution-title" className="font-bold text-warm-black mb-1">Attribuer des pays</h2>
+          <p className="text-sm text-warm-gray mb-4">
+            {selected.prenom} {selected.nom} · {codes.length} pays sélectionné(s)
+          </p>
+          <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto mb-4">
+            {PAYS.map(p => {
+              const owner = codeVersUser[p.code]
+              const taken = owner && owner.uid !== selected.uid
+              const on    = codes.includes(p.code)
+              return (
+                <button key={p.code} onClick={() => !taken && toggleCode(p.code)} disabled={taken}
+                  aria-pressed={on}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm border transition-colors ${
+                    on     ? 'border-orange-rwc bg-orange-50 text-orange-dark font-semibold'
+                    : taken ? 'border-gray-100 bg-gray-50 text-warm-gray/50'
+                    :        'border-gray-100 bg-gray-50 text-warm-black'
+                  }`}>
+                  <Flag code={p.code} width={20} />
+                  <span className="truncate flex-1 text-left">{p.nom}</span>
+                  {on && <span aria-hidden="true">✓</span>}
+                  {taken && <span className="text-[10px] truncate">{owner.prenom}</span>}
+                </button>
+              )
+            })}
           </div>
-        </div>
+          <button onClick={attribuer} disabled={saving}
+            className="w-full bg-orange-rwc text-white font-semibold py-3 rounded-xl disabled:opacity-40">
+            {saving ? '…' : 'Enregistrer'}
+          </button>
+        </Modal>
       )}
 
       {showDraw && (
@@ -228,6 +228,7 @@ function OngletMembres() {
         </p>
         <div className="flex gap-2">
           <input value={inviteCode} onChange={e => setInviteCode(e.target.value)}
+            aria-label="Code famille"
             placeholder="ex. PAPAREMBORDE2027"
             className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50" />
           <button onClick={saveInviteCode} disabled={saving}
@@ -375,7 +376,7 @@ function OngletMatchs() {
   return (
     <div className="px-4 py-4 flex flex-col gap-3">
       {toast && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-warm-black text-white text-sm px-4 py-2 rounded-full z-50 shadow-lg">
+        <div role="status" aria-live="polite" className="fixed top-24 left-1/2 -translate-x-1/2 bg-warm-black text-white text-sm px-4 py-2 rounded-full z-50 shadow-lg">
           {toast}
         </div>
       )}
@@ -388,55 +389,52 @@ function OngletMatchs() {
 
       {/* Add match modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/40 z-40 flex items-end justify-center" onClick={() => setShowForm(false)}>
-          <div className="bg-white rounded-t-3xl w-full max-w-lg p-6 pb-8 overflow-y-auto max-h-[85vh]" onClick={e => e.stopPropagation()}>
-            <h2 className="font-bold text-warm-black mb-4">Ajouter un match</h2>
-            <form onSubmit={ajouterMatch} className="flex flex-col gap-3">
-              <SelectPays label="Équipe locale" value={form.homeTeamCode} onChange={v => setForm(f => ({ ...f, homeTeamCode: v }))} />
-              <SelectPays label="Équipe visiteuse" value={form.awayTeamCode} onChange={v => setForm(f => ({ ...f, awayTeamCode: v }))} />
-              <div>
-                <label className="block text-xs font-medium text-warm-gray mb-1">Phase</label>
-                <select value={form.phase} onChange={e => setForm(f => ({ ...f, phase: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50">
-                  {Object.entries(PHASES).map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
-                </select>
-              </div>
-              {form.phase === 'PHASE_DE_POULES' && (
-                <Field label="Groupe (A–F)" value={form.groupe} onChange={v => setForm(f => ({ ...f, groupe: v.toUpperCase().slice(0, 1) }))} placeholder="A" />
-              )}
-              <div>
-                <label className="block text-xs font-medium text-warm-gray mb-1">Date & heure</label>
-                <input type="datetime-local" value={form.dateLocal} onChange={e => setForm(f => ({ ...f, dateLocal: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50" />
-              </div>
-              <Field label="Stade" value={form.stade} onChange={v => setForm(f => ({ ...f, stade: v }))} placeholder="Stade de France" />
-              <Field label="Ville" value={form.ville} onChange={v => setForm(f => ({ ...f, ville: v }))} placeholder="Saint-Denis" />
-              <button type="submit" disabled={!form.homeTeamCode || !form.awayTeamCode || saving}
-                className="mt-2 w-full bg-orange-rwc text-white font-semibold py-3 rounded-xl disabled:opacity-40">
-                {saving ? '…' : 'Ajouter'}
-              </button>
-            </form>
-          </div>
-        </div>
+        <Modal labelledBy="add-match-title" onClose={() => setShowForm(false)}>
+          <h2 id="add-match-title" className="font-bold text-warm-black mb-4">Ajouter un match</h2>
+          <form onSubmit={ajouterMatch} className="flex flex-col gap-3">
+            <SelectPays label="Équipe locale" value={form.homeTeamCode} onChange={v => setForm(f => ({ ...f, homeTeamCode: v }))} />
+            <SelectPays label="Équipe visiteuse" value={form.awayTeamCode} onChange={v => setForm(f => ({ ...f, awayTeamCode: v }))} />
+            <div>
+              <label className="block text-xs font-medium text-warm-gray mb-1" htmlFor="match-phase">Phase</label>
+              <select id="match-phase" value={form.phase} onChange={e => setForm(f => ({ ...f, phase: e.target.value }))}
+                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50">
+                {Object.entries(PHASES).map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
+              </select>
+            </div>
+            {form.phase === 'PHASE_DE_POULES' && (
+              <Field label="Groupe (A–F)" value={form.groupe} onChange={v => setForm(f => ({ ...f, groupe: v.toUpperCase().slice(0, 1) }))} placeholder="A" />
+            )}
+            <div>
+              <label className="block text-xs font-medium text-warm-gray mb-1" htmlFor="match-date">Date & heure</label>
+              <input id="match-date" type="datetime-local" value={form.dateLocal} onChange={e => setForm(f => ({ ...f, dateLocal: e.target.value }))}
+                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50" />
+            </div>
+            <Field label="Stade" value={form.stade} onChange={v => setForm(f => ({ ...f, stade: v }))} placeholder="Stade de France" />
+            <Field label="Ville" value={form.ville} onChange={v => setForm(f => ({ ...f, ville: v }))} placeholder="Saint-Denis" />
+            <button type="submit" disabled={!form.homeTeamCode || !form.awayTeamCode || saving}
+              className="mt-2 w-full bg-orange-rwc text-white font-semibold py-3 rounded-xl disabled:opacity-40">
+              {saving ? '…' : 'Ajouter'}
+            </button>
+          </form>
+        </Modal>
       )}
 
       {/* JSON import modal */}
       {showJson && (
-        <div className="fixed inset-0 bg-black/40 z-40 flex items-end justify-center" onClick={() => setShowJson(false)}>
-          <div className="bg-white rounded-t-3xl w-full max-w-lg p-6 pb-8" onClick={e => e.stopPropagation()}>
-            <h2 className="font-bold text-warm-black mb-1">Importer via JSON</h2>
-            <p className="text-xs text-warm-gray mb-3">Champs requis : homeTeamCode, awayTeamCode. Facultatifs : phase, groupe, dateTimestamp, stade, ville.</p>
-            <textarea
-              value={jsonText} onChange={e => setJsonText(e.target.value)}
-              placeholder={EXEMPLE}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 resize-none"
-              rows={8} />
-            <button onClick={importerJson} disabled={!jsonText.trim() || saving}
-              className="mt-3 w-full bg-orange-rwc text-white font-semibold py-3 rounded-xl disabled:opacity-40">
-              {saving ? '…' : 'Importer'}
-            </button>
-          </div>
-        </div>
+        <Modal labelledBy="json-import-title" onClose={() => setShowJson(false)}>
+          <h2 id="json-import-title" className="font-bold text-warm-black mb-1">Importer via JSON</h2>
+          <p className="text-xs text-warm-gray mb-3">Champs requis : homeTeamCode, awayTeamCode. Facultatifs : phase, groupe, dateTimestamp, stade, ville.</p>
+          <textarea
+            aria-label="Matchs JSON à importer"
+            value={jsonText} onChange={e => setJsonText(e.target.value)}
+            placeholder={EXEMPLE}
+            className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 resize-none"
+            rows={8} />
+          <button onClick={importerJson} disabled={!jsonText.trim() || saving}
+            className="mt-3 w-full bg-orange-rwc text-white font-semibold py-3 rounded-xl disabled:opacity-40">
+            {saving ? '…' : 'Importer'}
+          </button>
+        </Modal>
       )}
 
       {/* Action buttons */}
@@ -567,7 +565,7 @@ function CarteSaisieScore({ match }) {
   return (
     <div className="bg-white rounded-2xl px-4 py-3 shadow-sm">
       {toast && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-warm-black text-white text-sm px-4 py-2 rounded-full z-50 shadow-lg">
+        <div role="status" aria-live="polite" className="fixed top-24 left-1/2 -translate-x-1/2 bg-warm-black text-white text-sm px-4 py-2 rounded-full z-50 shadow-lg">
           {toast}
         </div>
       )}
@@ -623,6 +621,7 @@ function Field({ label, value, onChange, placeholder }) {
     <div>
       <label className="block text-xs font-medium text-warm-gray mb-1">{label}</label>
       <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+        aria-label={label}
         className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50" />
     </div>
   )
@@ -633,6 +632,7 @@ function SelectPays({ label, value, onChange }) {
     <div>
       <label className="block text-xs font-medium text-warm-gray mb-1">{label}</label>
       <select value={value} onChange={e => onChange(e.target.value)}
+        aria-label={label}
         className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50">
         <option value="">Choisir un pays…</option>
         {PAYS.map(p => <option key={p.code} value={p.code}>{p.drapeau} {p.nom}</option>)}

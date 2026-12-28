@@ -20,7 +20,7 @@ export default function RankingPage() {
       {/* Header */}
       <div className="bg-orange-rwc px-5 pt-12 pb-5">
         <h1 className="text-xl font-bold text-white">🏆 Classement</h1>
-        <p className="text-white/75 text-sm">{standings.length} participant(s)</p>
+        <p className="text-white text-sm">{standings.length} participant(s)</p>
       </div>
 
       <div className="px-4 py-4">

@@ -90,14 +90,14 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-creme-light flex flex-col">
       {/* Top bar */}
       <div className="bg-white border-b border-gray-100 px-4 py-4 flex items-center gap-3">
-        <Link to="/login" aria-label="Retour à la connexion" className="text-2xl leading-none">←</Link>
+        <Link to="/login" aria-label="Retour à la connexion" className="grid h-11 w-11 place-items-center text-2xl leading-none">←</Link>
         <h1 className="text-lg font-bold text-warm-black">Créer un compte</h1>
       </div>
 
       <div className="flex-1 px-4 py-6">
         <div className="bg-white rounded-3xl shadow-sm p-6 max-w-sm w-full mx-auto">
           {error && (
-            <div className="mb-4 px-4 py-3 rounded-xl bg-red-50 text-red-700 text-sm">
+            <div role="alert" className="mb-4 px-4 py-3 rounded-xl bg-red-50 text-red-700 text-sm">
               {error}
             </div>
           )}
@@ -106,6 +106,7 @@ export default function RegisterPage() {
           <div className="mb-4">
             <label className="block text-sm font-medium text-warm-gray mb-1">Code famille</label>
             <input type="text" value={codeFamille} onChange={e => setCodeFamille(e.target.value)}
+              aria-label="Code famille"
               className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
               placeholder="Demandez-le sur le groupe WhatsApp 😉" required />
           </div>
@@ -148,12 +149,14 @@ export default function RegisterPage() {
               <div className="flex-1">
                 <label className="block text-sm font-medium text-warm-gray mb-1">Prénom</label>
                 <input type="text" value={prenom} onChange={e => setPrenom(e.target.value)}
+                  aria-label="Prénom"
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
                   placeholder="Jean" required />
               </div>
               <div className="flex-1">
                 <label className="block text-sm font-medium text-warm-gray mb-1">Nom</label>
                 <input type="text" value={nom} onChange={e => setNom(e.target.value)}
+                  aria-label="Nom"
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
                   placeholder="Dupont" required />
               </div>
@@ -162,21 +165,23 @@ export default function RegisterPage() {
             <div>
               <label className="block text-sm font-medium text-warm-gray mb-1">Adresse e-mail</label>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+                aria-label="Adresse e-mail"
                 className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
                 placeholder="votre@email.com" required />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-warm-gray mb-1">
-                Mot de passe <span className="text-xs text-warm-gray/70">(6 caractères min.)</span>
+                Mot de passe <span className="text-xs text-warm-gray">(6 caractères min.)</span>
               </label>
               <div className="relative">
                 <input type={showMdp ? 'text' : 'password'} value={mdp} onChange={e => setMdp(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm pr-12 focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
+                  aria-label="Mot de passe"
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm pr-14 focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
                   placeholder="••••••••" required minLength={6} />
                 <button type="button" onClick={() => setShowMdp(v => !v)}
                   aria-label={showMdp ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-warm-gray text-lg">
+                  className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-warm-gray text-lg">
                   {showMdp ? '🙈' : '👁️'}
                 </button>
               </div>

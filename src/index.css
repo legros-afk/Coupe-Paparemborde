@@ -27,7 +27,17 @@
   body { background-image: url('/art/terrain.svg'); }
   :focus-visible { outline: 3px solid #9E2A0E; outline-offset: 2px; box-shadow: 0 0 0 2px #FAF5EC; }
   button:disabled { cursor: not-allowed; opacity: .6; }
+  button { min-width: 2.75rem; min-height: 2.75rem; }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 2.75rem; }
 }
+
+/* Keep the established palette, but use dark ink for small text on bright fills. */
+html:not([data-theme="dark"]) .text-orange-rwc { color: #9E2A0E; }
+html:not([data-theme="dark"]) .text-teal-rwc { color: #1A1208; }
+html:not([data-theme="dark"]) .bg-orange-rwc:is([class*="text-white"]),
+html:not([data-theme="dark"]) .bg-orange-rwc :is([class*="text-white"]),
+html:not([data-theme="dark"]) .bg-teal-rwc:is([class*="text-white"]),
+html:not([data-theme="dark"]) .bg-teal-rwc :is([class*="text-white"]) { color: #1A1208; }
 @layer components {
   .pitch {
     @apply relative isolate overflow-hidden bg-warm-black text-creme-light px-5 pb-10;
@@ -62,6 +72,7 @@
 [data-theme="dark"] :is(.bg-creme-mid, .bg-gray-200, .hover\:bg-creme-mid:hover) { background-color: var(--edge); }
 [data-theme="dark"] :is(.border-creme-mid, .border-gray-50, .border-gray-100, .border-gray-200) { border-color: var(--edge); }
 [data-theme="dark"] :is(.text-warm-black, input, textarea, select) { color: var(--ink); }
+[data-theme="dark"] :is(input, textarea, select) { background-color: #201c19; border-color: var(--edge); }
 [data-theme="dark"] :is(.text-warm-gray, .text-warm-gray\/50, .text-warm-gray\/70, .text-gray-600),
 [data-theme="dark"] ::placeholder { color: var(--muted); }
 [data-theme="dark"] :is(.text-orange-dark, .text-orange-rwc) { color: #ff997d; }

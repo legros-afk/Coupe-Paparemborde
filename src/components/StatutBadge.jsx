@@ -1,7 +1,7 @@
 export default function StatutBadge({ statut }) {
   if (statut === 'EN_COURS') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-600 text-xs font-semibold">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-semibold">
         <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
         En direct
       </span>

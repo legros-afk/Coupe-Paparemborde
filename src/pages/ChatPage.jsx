@@ -40,8 +40,9 @@ export default function ChatPage() {
   const firstScroll = useRef(true)
   useEffect(() => {
     if (messages.length === 0) return
-    // instantané au premier affichage, animé pour les nouveaux messages
-    bottomRef.current?.scrollIntoView({ behavior: firstScroll.current ? 'auto' : 'smooth' })
+    // instantané au premier affichage et si l'utilisateur réduit les animations
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    bottomRef.current?.scrollIntoView({ behavior: firstScroll.current || reduceMotion ? 'auto' : 'smooth' })
     firstScroll.current = false
     // le chat général est affiché : plus de badge « non lu »
     if (isGeneral) markGeneralRead(messages[messages.length - 1].timestamp)
@@ -76,7 +77,7 @@ export default function ChatPage() {
             {isGeneral ? (
               <>
                 <h1 className="text-base font-bold text-white">💬 Chat familial</h1>
-                <p className="text-white/75 text-xs">Coupe Paparemborde</p>
+                <p className="text-white text-xs">Coupe Paparemborde</p>
               </>
             ) : match ? (
               <>
@@ -85,7 +86,7 @@ export default function ChatPage() {
                   <span>vs</span>
                   <Flag code={match.awayTeamCode} width={22} />
                 </h1>
-                <p className="text-white/75 text-xs">
+                <p className="text-white text-xs">
                   <DuelIcon size={13} /> {codeVersUser[match.homeTeamCode]?.prenom ?? nom(match.homeTeamCode)} vs {codeVersUser[match.awayTeamCode]?.prenom ?? nom(match.awayTeamCode)}
                 </p>
               </>
@@ -142,6 +143,7 @@ export default function ChatPage() {
         <textarea
           value={texte} onChange={e => setTexte(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(e) } }}
+          aria-label="Votre message"
           placeholder="Votre message…"
           rows={1}
           className="flex-1 border border-gray-200 rounded-2xl px-4 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc max-h-24"

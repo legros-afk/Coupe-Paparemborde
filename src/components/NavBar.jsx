@@ -31,7 +31,7 @@ export default function NavBar() {
             key={to}
             to={to}
             className={({ isActive }) =>
-              `flex-1 flex flex-col items-center py-2 gap-0.5 text-xs rounded-xl transition-colors duration-200 ${
+              `flex-1 flex min-h-11 flex-col items-center justify-center py-2 gap-0.5 text-xs rounded-xl transition-colors duration-200 ${
                 isActive ? 'bg-warm-black text-lime-rwc' : 'text-warm-black hover:bg-creme-mid'
               }`
             }

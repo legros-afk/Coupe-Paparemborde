@@ -3,6 +3,7 @@ import { PAYS, nom } from '../data/countries'
 import { createDraw } from '../utils/draw'
 import Flag from './Flag'
 import Icon from './Icon'
+import useNativeDialog from '../hooks/useNativeDialog'
 
 function Countries({ codes }) {
   return (
@@ -18,7 +19,7 @@ function Countries({ codes }) {
 }
 
 export default function DrawCeremony({ users, onCancel, onConfirm }) {
-  const dialog = useRef(null)
+  const dialog = useNativeDialog()
   const list = useRef(null)
   const pending = useRef(false)
   const [codes, setCodes] = useState(() => PAYS.map(p => p.code))
@@ -32,12 +33,6 @@ export default function DrawCeremony({ users, onCancel, onConfirm }) {
   const changed = draw && (draw.assignments.length !== users.length ||
     draw.assignments.some(a => !members.has(a.uid)))
   const reviewing = draw && count > draw.assignments.length
-
-  useEffect(() => {
-    const node = dialog.current
-    node.showModal()
-    return () => node.close()
-  }, [])
 
   useEffect(() => {
     if (!draw || reviewing) return

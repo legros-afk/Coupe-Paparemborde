@@ -9,5 +9,5 @@ export const PHASES = {
   QUARTS:          { label: 'Quarts de finale',     emoji: '⚡', points: 8,  color: 'bg-orange-rwc text-white' },
   DEMIS:           { label: 'Demi-finales',         emoji: '🔥', points: 13, color: 'bg-orange-dark text-white' },
   FINALE:          { label: 'Finale',               emoji: '🏆', points: 21, color: 'bg-lime-rwc text-warm-black' },
-  TROISIEME_PLACE: { label: 'Match pour la 3e place', emoji: '🥉', points: 0,  color: 'bg-gray-400 text-white' },
+  TROISIEME_PLACE: { label: 'Match pour la 3e place', emoji: '🥉', points: 0,  color: 'bg-creme-mid text-warm-black' },
 }

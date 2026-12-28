@@ -65,7 +65,7 @@ export default function LoginPage() {
           <img src="/icon-192.png" alt="logo" className="w-full h-full object-contain" />
         </div>
         <h1 className="text-2xl font-bold text-white">Coupe Paparemborde</h1>
-        <p className="text-white/80 text-sm mt-1">Sweepstakes familial · Australie 🇦🇺</p>
+        <p className="text-white text-sm mt-1">Sweepstakes familial · Australie 🇦🇺</p>
       </div>
 
       {/* Floating card */}
@@ -74,7 +74,7 @@ export default function LoginPage() {
           <h2 className="text-xl font-bold text-warm-black mb-6">Connexion</h2>
 
           {error && (
-            <div className="mb-4 px-4 py-3 rounded-xl bg-red-50 text-red-700 text-sm">
+            <div role="alert" className="mb-4 px-4 py-3 rounded-xl bg-red-50 text-red-700 text-sm">
               {error}
             </div>
           )}
@@ -100,6 +100,7 @@ export default function LoginPage() {
               <label className="block text-sm font-medium text-warm-gray mb-1">E-mail</label>
               <input
                 type="email" value={email} onChange={e => setEmail(e.target.value)}
+                aria-label="E-mail"
                 className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
                 placeholder="votre@email.com" required
               />
@@ -110,12 +111,13 @@ export default function LoginPage() {
               <div className="relative">
                 <input
                   type={showMdp ? 'text' : 'password'} value={mdp} onChange={e => setMdp(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm pr-12 focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
+                  aria-label="Mot de passe"
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm pr-14 focus:outline-none focus:ring-2 focus:ring-orange-rwc/50 focus:border-orange-rwc"
                   placeholder="••••••••" required
                 />
                 <button type="button" onClick={() => setShowMdp(v => !v)}
                   aria-label={showMdp ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-warm-gray text-lg">
+                  className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-warm-gray text-lg">
                   {showMdp ? '🙈' : '👁️'}
                 </button>
               </div>
@@ -129,7 +131,7 @@ export default function LoginPage() {
 
           <p className="mt-6 text-center text-sm text-warm-gray">
             Pas encore de compte ?{' '}
-            <Link to="/register" className="text-orange-rwc font-semibold">
+            <Link to="/register" className="inline-flex min-h-11 min-w-11 items-center text-orange-rwc font-semibold">
               Créer un compte
             </Link>
           </p>

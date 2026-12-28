@@ -8,6 +8,7 @@ import { useUsers } from '../hooks/useUsers'
 import { useMatches } from '../hooks/useMatches'
 import PhotoProfil from '../components/PhotoProfil'
 import AvatarCreator from '../components/AvatarCreator'
+import Modal from '../components/Modal'
 import Flag from '../components/Flag'
 import { nom } from '../data/countries'
 import { PHASES, COLLECTION_USERS } from '../constants'
@@ -80,7 +81,7 @@ export default function ProfilePage() {
       <div className="bg-orange-rwc px-5 pt-12 pb-5 flex items-center justify-between">
         <h1 className="text-xl font-bold text-white">Mon profil</h1>
         <button onClick={() => setConfirm(true)}
-          className="bg-white/20 text-white px-3 py-1.5 rounded-full text-sm font-medium">
+          className="bg-creme-light text-warm-black px-3 py-1.5 rounded-full text-sm font-medium">
           Déconnexion
         </button>
       </div>
@@ -170,22 +171,20 @@ export default function ProfilePage() {
 
       {/* Confirm dialog */}
       {confirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-end justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl p-6 w-full max-w-sm">
-            <h3 className="text-lg font-bold text-warm-black mb-2">Se déconnecter ?</h3>
-            <p className="text-sm text-warm-gray mb-6">Vous devrez vous reconnecter pour accéder à l'application.</p>
-            <div className="flex gap-3">
-              <button onClick={() => setConfirm(false)}
-                className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-semibold text-warm-gray">
-                Annuler
-              </button>
-              <button onClick={handleLogout}
-                className="flex-1 py-3 bg-red-500 rounded-xl text-sm font-semibold text-white">
-                Déconnecter
-              </button>
-            </div>
+        <Modal labelledBy="logout-title" onClose={() => setConfirm(false)} className="max-w-sm rounded-3xl">
+          <h3 id="logout-title" className="text-lg font-bold text-warm-black mb-2">Se déconnecter ?</h3>
+          <p className="text-sm text-warm-gray mb-6">Vous devrez vous reconnecter pour accéder à l'application.</p>
+          <div className="flex gap-3">
+            <button onClick={() => setConfirm(false)}
+              className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-semibold text-warm-gray">
+              Annuler
+            </button>
+            <button onClick={handleLogout}
+              className="flex-1 py-3 bg-red-500 rounded-xl text-sm font-semibold text-white">
+              Déconnecter
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )
