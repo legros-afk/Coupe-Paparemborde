@@ -63,17 +63,19 @@ Local implementation and verification are complete. Nothing has been pushed or d
 
 ## Release candidate verification (2026-12-28)
 
-- `npm test`: 71/71 passing. Production build has no chunk-size or Browserslist warnings. Lazy routes reduce the entry bundle to 23.72 kB; the largest chunk is Firestore at 384.94 kB.
+- `npm test`: 71/71 passing. Production build has no chunk-size or Browserslist warnings. Lazy routes reduce the entry bundle to 23.70 kB; the largest chunk is Firestore at 384.94 kB.
 - Production QA with dummy values confirmed that Login and Register load only their own route chunks. A second build used the real public Firebase web config with external requests blocked.
-- Firebase CLI read-only access confirmed active project `gy2026` and the documented web app. Its public config is stored only in gitignored `.env.local` and `.dev.vars`. A local `SESSION_SECRET` and rotated `SPORTSAPI_KEY` are stored without printing them. `VITE_LIVE_RELAY_URL` remains disabled locally.
+- Firebase CLI read-only access confirmed active project `gy2026` and the documented web app. Its public config is stored only in gitignored `.env.local` and `.dev.vars`. A local `SESSION_SECRET` and rotated `SPORTSAPI_KEY` are stored without printing them. `.env.local` leaves the relay commented; the release candidate was built separately with `VITE_LIVE_RELAY_URL=/`.
 - The emulator rules file is byte-identical to `firestore.rules`. Clean family-code, avatar, live-score and country-draw suites pass. The older manual-approval suite is superseded because it expects new pending registrations, now intentionally forbidden.
 - All 24 local crests are integrated with fallbacks and attribution. Their private-family-use restriction still requires separate approval before any deployment.
 - Release audit: https://rwc.figaroprojects.com returns 200. Cloudflare OAuth has been reauthenticated; the Worker secret list was empty before the approved configuration.
 - The rotated SportsAPI Pro key passed one read-only Rugby V2 status request with HTTP 200 on the Free plan, 100 requests/day. The exact key is absent from tracked files, `.env.local`, `dist` and `prod-dist`.
 - After explicit approval, production Worker secrets `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `SPORTSAPI_KEY` and `SESSION_SECRET` were configured. `wrangler secret list` verified exactly those four names. The production session secret was generated independently and no values were printed. No app, rules or Worker code was deployed.
+- The live-enabled candidate passes 71/71 tests. Neither SportsAPI nor session secret values or names appear in `dist` or the dry-run bundle.
+- Public production smoke passes for Login and Register with only their own lazy chunks, zero page errors and zero external requests. A dedicated Vite harness using the real `LiveDataContext`, with only auth and profile mocked, verifies authenticated same-origin REST calls, ticket socket, subscriptions, manual incident loading and no relay calls for a blocked profile.
+- The first Wrangler dry-run exposed the missing `ASSETS` binding. Commit `4a5a41d` fixes it. The corrected dry-run reads 63 asset files and reports `env.ASSETS` with resource `Assets`. Local Worker runtime serves `/login` and `/logos/FRA.svg` with HTTP 200; unauthenticated `/api/live` and `POST /ws-ticket` return 401.
 
 ## Remaining production steps
 
-1. Build with `VITE_LIVE_RELAY_URL=/` and coordinate the app, Firestore rules, and Worker release so family-code registration and legacy moderation stay consistent.
-2. Obtain explicit approval before pushing or deploying, including separate approval for the crest assets.
-3. After deployment, verify an existing legacy member, immediate access for a valid new family-code joiner, continued rejection of a wrong code and any legacy blocked profile, real upstream envelopes and heartbeat behavior, REST quota consumption, and admin score overrides.
+1. Obtain explicit approval before pushing the current branch to `origin/web` and deploying the coordinated app, Firestore rules and Worker. The current candidate contains all 24 crests, so a full release also requires explicit crest approval.
+2. After deployment, verify an existing legacy member, immediate access for a valid new family-code joiner, continued rejection of a wrong code and any legacy blocked profile, real upstream envelopes and heartbeat behavior, REST quota consumption, and admin score overrides.
