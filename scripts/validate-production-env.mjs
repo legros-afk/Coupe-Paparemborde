@@ -8,6 +8,11 @@ const requiredFirebaseValues = [
 ]
 
 const problems = []
+const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number)
+if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 19)) {
+  problems.push('Node.js 22.19 or newer is required')
+}
+
 const missing = requiredFirebaseValues.filter((name) => !process.env[name]?.trim())
 if (missing.length > 0) {
   problems.push(`missing: ${missing.join(', ')}`)
