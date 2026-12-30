@@ -4,11 +4,12 @@ compatibility_date = "2026-04-15"
 compatibility_flags = ["fetch_redirect_error"]
 main = "./worker/pages.js"
 
-# Domaine : Cloudflare crée le DNS + certificat automatiquement au deploy
+# Domaine personnalisé existant ; DNS et certificat déjà configurés
 routes = [
   { pattern = "rwc.figaroprojects.com", custom_domain = true }
 ]
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
