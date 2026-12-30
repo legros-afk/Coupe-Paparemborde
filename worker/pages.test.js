@@ -19,3 +19,39 @@ test('same-origin entry serves assets and fails closed on live routes', async ()
   const unknown = await worker.fetch(new Request('https://app.test/api/unknown'), env)
   assert.equal(unknown.status, 404)
 })
+
+test('HTML bypasses browser and edge caches while hashed assets keep their headers', async () => {
+  const cacheEnv = {
+    ...env,
+    ASSETS: {
+      fetch: async request => {
+        const pathname = new URL(request.url).pathname
+        if (pathname.endsWith('.js')) {
+          return new Response('js', {
+            headers: {
+              'Content-Type': 'text/javascript',
+              'Cache-Control': 'public, max-age=31536000, immutable',
+            },
+          })
+        }
+        return new Response('<html></html>', {
+          headers: {
+            'Content-Type': 'text/html',
+            'Cache-Control': 'public, max-age=0, must-revalidate',
+          },
+        })
+      },
+    },
+  }
+
+  const html = await worker.fetch(new Request('https://app.test/login'), cacheEnv)
+  assert.equal(html.headers.get('cache-control'), 'no-store, max-age=0')
+  assert.equal(html.headers.get('cdn-cache-control'), 'no-store')
+  assert.equal(html.headers.get('cloudflare-cdn-cache-control'), 'no-store')
+  assert.equal(await html.text(), '<html></html>')
+
+  const javascript = await worker.fetch(new Request('https://app.test/assets/index-abc123.js'), cacheEnv)
+  assert.equal(javascript.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+  assert.equal(javascript.headers.get('cdn-cache-control'), null)
+  assert.equal(javascript.headers.get('cloudflare-cdn-cache-control'), null)
+})
